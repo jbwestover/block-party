@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block Party</title>
+<meta name="description" content="A reading and math game for kids.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1f8fff">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Block Party">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:light;--bg:#1f8fff;--panel:#ffffff;--ink:#16213b;--soft:#56627e;--line:#d3ddef;--tile:#eef4ff;--ok:#16a34a;--gem:#ffc21a;--acc:#e85d04}@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#1f8fff,#0a1228);--panel:light-dark(#ffffff,#141d38);--ink:light-dark(#16213b,#eef2ff);--soft:light-dark(#56627e,#a3aecb);--line:light-dark(#d3ddef,#2a3760);--tile:light-dark(#eef4ff,#1d2a50);--ok:#16a34a;--gem:#ffc21a;--acc:light-dark(#e85d04,#ff9248)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}button,.stage,.tag{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#c3{touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gem);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px max(16px,3vw);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,46px)/1.05 Fredoka,system-ui,sans-serif;margin:0;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.25);color:#fff;border-radius:999px;padding:6px 14px;font:600 17px Fredoka,sans-serif}
+.pill[hidden],.hb[hidden]{display:none}.pill svg{width:20px;height:20px}
+.hb{border:0;border-radius:999px;background:#fff;color:#16213b;font:700 16px Fredoka,sans-serif;min-height:44px;padding:0 18px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.hb:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+main{display:grid;gap:16px;padding:0 max(16px,3vw) 24px;max-width:1240px;margin:0 auto}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}}
+.stage{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+#c3,#cv{display:block;width:100%;height:clamp(250px,42vh,440px)}
+@media(min-width:900px){#c3,#cv{height:clamp(320px,72vh,660px)}}
+#cv{display:none}.flat #cv{display:block}.flat #c3{display:none}
+.stage{background:linear-gradient(#5aa9ee,#cfe6f7)}.late .stage.idle{background:#5aa9ee url(pic/obby.webp) center/cover}.stage.idle #c3{visibility:hidden}
+.wait{position:fixed;inset:0;z-index:20;display:grid;place-items:center;align-content:center;gap:16px;padding:24px;text-align:center;background:var(--bg);color:#fff}.wait[hidden],.wait [hidden]{display:none}.wait h2{font:700 30px Fredoka,sans-serif;margin:0}.wait p{margin:0;max-width:30em}.wait u{display:block;width:min(280px,70vw);height:16px;border-radius:10px;background:rgba(8,20,50,.35);overflow:hidden}.wait i{display:block;width:35%;height:100%;border-radius:10px;background:var(--gem);animation:wait 1.3s ease-in-out infinite alternate}@keyframes wait{from{transform:translateX(-10%)}to{transform:translateX(196%)}}@media(prefers-reduced-motion:reduce){.wait i{animation-duration:4s}}
+.tag{position:absolute;left:14px;top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.tag span{background:rgba(8,20,50,.5);color:#fff;border-radius:999px;padding:4px 12px;font:600 15px Fredoka,sans-serif}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.pick button{border:3px solid transparent;border-radius:14px;background:var(--tile);box-shadow:0 4px 0 var(--line);min-width:58px;min-height:54px;padding:6px 14px;font:600 20px Lexend,sans-serif}
+.pick button[aria-pressed=true]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--panel))}
+.go:disabled{opacity:.5;cursor:default}
+.now{margin:0 0 6px}
+#lobby{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 28px;display:grid;gap:16px}#lobby[hidden],main[hidden]{display:none}
+.lb{display:flex;gap:16px;align-items:center;color:#fff}.lb img{width:76px;height:86px;object-fit:cover;object-position:top;border-radius:18px;background:rgba(255,255,255,.22)}
+.lb h2{font:700 clamp(26px,4vw,36px)/1.1 Fredoka,sans-serif;margin:0;text-shadow:0 2px 0 rgba(0,0,0,.2)}.lb p{margin:4px 0 0;font-size:17px}
+.quests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.quest{background:var(--panel);border-radius:16px;padding:12px 14px;font:600 16px Lexend,sans-serif;display:grid;gap:8px}.quest div{display:flex;justify-content:space-between;gap:10px;align-items:center}.quest span{display:inline-flex;gap:4px;align-items:center}.quest svg{width:16px;height:16px}
+.quest u{display:block;height:10px;border-radius:9px;background:var(--line);overflow:hidden}.quest u i{display:block;height:100%;border-radius:9px;background:var(--ok)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.gm{border:0;padding:0;text-align:left;border-radius:20px;overflow:hidden;background:var(--panel);color:var(--ink);box-shadow:0 7px 0 rgba(0,0,0,.2);display:grid;grid-template-rows:auto 1fr;transition:transform .12s}
+.gm:hover:not(:disabled){transform:translateY(-3px)}.gm:active:not(:disabled){transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.2)}.gm:disabled{opacity:.6;cursor:default}
+.gm img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;background:var(--tile)}.gm div{padding:12px 16px 16px}.gm b{display:block;font:700 23px/1.2 Fredoka,sans-serif}.gm span{display:block;color:var(--soft)}.gm em{display:inline-block;margin-top:8px;font:600 14px Lexend,sans-serif;background:var(--tile);border-radius:999px;padding:4px 12px}
+.joy{position:absolute;left:14px;bottom:14px;width:112px;height:112px;border-radius:50%;background:rgba(8,20,50,.35);border:3px solid rgba(255,255,255,.5);touch-action:none;z-index:2}.joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.85)}
+.joy[hidden]{display:none}.moves #dots{left:auto;right:14px}
+.slots.col{display:grid;gap:8px}.slots.col .slot{width:100%;min-height:48px;justify-content:flex-start;text-align:left;font-size:18px;padding:8px 14px}
+.tiles.col{display:grid;gap:10px}.tiles.col .tile{width:100%;text-align:left;font-size:18px;padding:12px 16px}.tiles.col .used{display:none}
+.big{font-size:44px;letter-spacing:.02em}.pic2{font-weight:700;color:var(--acc)}
+#clear .hb{margin-top:4px}.two{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.hb.boss{background:#e5352b;color:#fff}
+.dots[hidden],.hp[hidden]{display:none}.hp{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(78%,460px);text-align:center;color:#fff;z-index:1}.hp b{font:700 clamp(18px,2.6vw,24px)/1.2 Fredoka,sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.65)}
+.hp u{display:block;height:20px;margin-top:4px;border-radius:12px;background:rgba(8,20,50,.6);border:3px solid #fff;overflow:hidden}.hp i{display:block;height:100%;background:linear-gradient(#ff7a6e,#e5352b);transition:width .5s .55s}
+@media(max-width:560px){#gGames{grid-template-columns:1fr 1fr!important;gap:12px}#gGames .gm:not(:disabled) span{display:none}#gGames .gm b{font-size:19px}#gGames .gm div{padding:10px 12px 12px}.games h3{font-size:22px}}
+.games h3{grid-column:1/-1;margin:8px 0 -4px;color:#fff;font:700 24px Fredoka,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.2)}.tick{font:600 14px Lexend,sans-serif;color:var(--soft)}
+.tale{line-height:1.9;font-size:clamp(20px,2.4vw,25px)}.ln{border-radius:8px;padding:2px 0;transition:background .2s}.ln.now{background:#ffe27a;color:#13294b;box-shadow:0 0 0 4px #ffe27a}.tale mark{background:none;color:var(--acc);font-weight:700}.ln.now mark{color:#a03a00}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.mini.on{background:var(--acc);color:#fff;border-color:var(--acc)}.mini:disabled{opacity:.5}.opts.col{grid-template-columns:1fr}.opts.col .opt{text-align:left;font-size:20px;min-height:54px;padding:12px 18px}.opt.sm{font-size:19px;min-height:54px;padding:10px}.opt.ok .price{color:#fff}.opt .price{display:flex;gap:4px;align-items:center;justify-content:center;font:600 14px Lexend,sans-serif}.opt .price svg{width:14px;height:14px}
+.subs{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}.sub{border:0;border-radius:24px;min-width:172px;padding:16px 22px 18px;color:#fff;font:700 28px/1.1 Fredoka,sans-serif;display:grid;gap:6px;justify-items:center}.sub b{font-size:46px;line-height:1}.sub.rd{background:#e65f00;box-shadow:0 7px 0 #9c4100}.sub.mt{background:#15803d;box-shadow:0 7px 0 #0b5226}.sub:active{transform:translateY(3px)}.sub:disabled{opacity:.6}
+.seg{display:inline-flex;background:var(--tile);border-radius:999px;padding:4px;gap:4px}.seg button{border:0;border-radius:999px;background:none;color:var(--ink);min-height:44px;padding:0 20px;font:700 18px Fredoka,sans-serif}.seg button[aria-pressed=true]{background:var(--acc);color:#fff}.lb{flex-wrap:wrap}.lb .seg{margin-left:auto;background:var(--panel)}
+.fr{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.05;font-size:.82em;margin:0 .08em}.fr i,.fr b{font-style:normal;font-weight:inherit;padding:0 .18em}.fr i{border-bottom:3px solid currentColor}.fr s{position:absolute;opacity:0;font-size:1px}
+.mh{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:2px 0 12px}.mh .ask{margin:0}.mh .mini{flex:none}
+.mp{display:block;width:100%;height:auto;margin:0 auto}.mp text{fill:var(--ink);font-family:Lexend,sans-serif;font-weight:600}.pic:not(:empty){margin:4px 0 18px}.ask.mq{font-size:20px;font-weight:600;color:var(--ink)}.word.mx{font-size:clamp(30px,5vw,46px);line-height:1.35}.opts.md .opt{font-size:clamp(20px,3vw,26px)}
+@media(max-width:520px){.opts.lg{grid-template-columns:1fr}}
+.back{position:absolute;left:12px;top:10px;z-index:3;display:flex;align-items:center;gap:5px;min-height:46px;padding:0 18px 0 11px;border:0;border-radius:999px;background:#fff;color:#14213d;font:700 19px Fredoka,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.28)}.back[hidden]{display:none}.back svg{width:20px;height:20px}.back:active{transform:translateY(2px)}
+.back:not([hidden])~.over:not([hidden]){z-index:4}.stage .tag{left:122px;top:18px;right:12px}.stage .hp{left:calc(50% + 52px);width:min(calc(100% - 140px),460px)}
+.ask2{text-align:center}.ask2 p{font-size:18px;margin:0 0 18px}
+.turn{position:absolute;top:10px;left:122px;right:14px;height:46px;display:flex;align-items:center;gap:12px;z-index:2;pointer-events:none}.turn[hidden]{display:none}.turn u{flex:1;height:20px;border-radius:12px;background:rgba(8,20,50,.6);border:3px solid #fff;overflow:hidden}.turn i{display:block;height:100%;width:100%;background:#ffc21a}.turn b{min-width:52px;text-align:center;font:700 26px/1 Fredoka,sans-serif;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.7)}
+.act{position:absolute;right:14px;bottom:14px;width:104px;height:104px;border-radius:50%;border:4px solid #fff;background:#e85d04;color:#fff;font:700 23px Fredoka,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.3);touch-action:none;z-index:2}.act[hidden]{display:none}.act:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.stage.mine #c3{touch-action:none}.stage.mine .tag,.stage.mine .dots,.stage.mine .hp{display:none}
+.chs{display:grid;gap:10px;margin:0 0 18px}.chs .tile{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;font-size:18px;padding:13px 16px}.chs .tile:disabled{opacity:.55}.chs em{font:600 14px Lexend,sans-serif;color:var(--soft)}
+.ends{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ends li{background:var(--tile);border-radius:12px;padding:10px 14px}.ends .no{color:var(--soft)}
+.gm.hot{outline:5px solid #ffc21a}.gm.hot em{background:#e5352b;color:#fff}
+.lvl{margin:2px 0 8px;font-size:18px}.lvl b{font:700 22px Fredoka,sans-serif}.grow{display:block;height:16px;border-radius:10px;background:var(--line);overflow:hidden;margin-bottom:10px}.grow i{display:block;height:100%;background:var(--ok);border-radius:10px}
+.buds{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+@media(prefers-reduced-motion:reduce){.gm{transition:none}}
+.again{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--tile);color:var(--soft);font:600 14px Lexend,sans-serif;vertical-align:middle}
+.rep{width:100%;margin:0 0 10px}
+#dReport{width:min(720px,calc(100vw - 32px));--bar:#2a78d6}#dReport .dl{position:relative}
+#dReport p{margin:0 0 8px}.soft{color:var(--soft)}
+.tiles4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.tl{background:var(--tile);border-radius:14px;padding:12px 14px}.tl b{display:block;font:600 28px/1.2 Lexend,sans-serif}.tl span,.tl small{display:block;font-size:14px;color:var(--soft)}
+.plot svg{display:block;width:100%;height:auto;overflow:visible}.plot text{font:12px Lexend,sans-serif;fill:var(--soft)}.plot .v{fill:var(--ink);font-weight:600}
+.plot .hit{fill:transparent;outline-offset:-2px}.plot .hit:hover{fill:color-mix(in srgb,var(--ink) 6%,transparent)}
+.rows{display:grid;gap:10px}.row{display:grid;grid-template-columns:minmax(110px,1.1fr) minmax(80px,1.6fr) 48px;gap:12px;align-items:center}
+.row small{display:block;color:var(--soft);font-size:13px}.track{height:12px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--bar) 16%,var(--panel))}.track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--bar)}
+.row b{font-weight:600;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button,.chips span{border:0;border-radius:12px;background:var(--tile);padding:8px 14px;min-height:44px;font:600 17px Lexend,sans-serif;display:inline-flex;flex-direction:column;justify-content:center}.chips small{font-weight:400;font-size:13px;color:var(--soft)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.35;white-space:pre-line;z-index:2}
+#dReport details{margin:10px 0}#dReport summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft)}
+#dReport table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}#dReport th,#dReport td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+#dReport textarea{width:100%;height:180px;margin-top:10px;background:var(--tile);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:14px/1.5 Lexend,sans-serif}
+.gap{display:inline-block;min-width:3.2em;border-bottom:4px solid var(--acc);text-align:center;color:var(--acc)}
+.word{font:600 clamp(32px,5vw,44px)/1.1 Lexend,sans-serif;margin:0 0 16px}
+.line{justify-content:flex-start}.line .slot{min-width:46px;height:54px;font-size:22px;border-radius:12px}
+.line+.tiles .tile{font-size:22px;min-height:54px;min-width:52px;padding:8px 14px}
+.port{width:84px;height:92px;object-fit:contain}.me{width:150px;height:170px;object-fit:contain;background:light-dark(#cfeaff,#203260);border-radius:16px;flex:none}
+.dots{position:absolute;left:14px;bottom:12px;display:flex;gap:6px}
+.dots i{width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.5);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.dots i.on{background:var(--gem)}
+.over{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;text-align:center;background:rgba(8,20,50,.55);color:#fff;padding:16px}
+.over[hidden]{display:none}
+.over h2{font:700 clamp(30px,5vw,44px)/1.05 Fredoka,sans-serif;margin:0;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.over p{margin:0;font-size:18px}
+.go{border:0;border-radius:18px;background:#22c55e;color:#fff;font:700 28px Fredoka,sans-serif;min-height:64px;padding:0 40px;box-shadow:0 6px 0 #15803d}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 #15803d}
+#card{background:var(--panel);border-radius:22px;padding:clamp(16px,3vw,26px);box-shadow:0 8px 0 rgba(0,0,0,.2);min-height:320px}
+.kind{font:700 24px/1.1 Fredoka,sans-serif;margin:0;color:var(--acc)}
+.ask{margin:4px 0 14px;color:var(--soft);font-size:17px}
+.hear{display:flex;align-items:center;gap:10px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:700 22px Fredoka,sans-serif;min-height:56px;padding:0 22px;margin:0 0 18px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.hear svg,.mini svg{width:24px;height:24px;flex:none}
+.mini{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:none;border-radius:999px;min-height:44px;padding:0 16px;font:600 16px Fredoka,sans-serif}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts.col{grid-template-columns:minmax(0,1fr)}
+.opt,.tile{border:0;border-radius:16px;background:var(--tile);font:600 clamp(26px,4vw,34px)/1.1 Lexend,sans-serif;box-shadow:0 5px 0 var(--line);min-height:68px;padding:10px 14px}
+.opts.col .opt{font-size:20px;text-align:left;min-height:56px}
+.opt:active,.tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.opt.ok{background:var(--ok);color:#fff;box-shadow:0 5px 0 #0f6e31}
+.opt:disabled{opacity:.4;cursor:default}
+.yes{background:#dcfce7;color:#14532d}.no{background:#ffe4e6;color:#881337}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.sent{font:600 clamp(26px,4.4vw,36px)/1.45 Lexend,sans-serif;margin:6px 0 20px}
+.story{font:400 clamp(19px,2.4vw,22px)/1.75 Lexend,sans-serif;margin:4px 0 10px}
+.q{font:600 21px/1.4 Lexend,sans-serif;margin:16px 0 12px}
+.w{cursor:pointer;border-radius:6px;padding:0 2px}
+.w:hover{background:var(--tile)}
+.w.lit{background:var(--gem);color:#16213b}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 20px}
+.slot{min-width:70px;height:72px;border:3px dashed var(--line);border-radius:14px;display:grid;place-items:center;font:600 34px Lexend,sans-serif;padding:0 10px}
+.slot.full{border-style:solid;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.tile{min-width:76px}
+.tile.used{visibility:hidden}
+.fb{min-height:30px;margin:16px 0 0;font:700 20px Fredoka,sans-serif}
+.fb.good{color:var(--ok)}.fb.hint{color:var(--acc)}
+dialog{border:0;border-radius:22px;background:var(--panel);color:var(--ink);padding:0;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(5,12,30,.6)}
+.dl{padding:22px}
+.dl h2{font:700 30px/1.1 Fredoka,sans-serif;margin:0 0 12px}
+.dl h3{font:700 19px Fredoka,sans-serif;margin:20px 0 8px}
+.shophead{display:flex;gap:16px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.item{border:3px solid transparent;border-radius:14px;background:var(--tile);min-height:64px;padding:8px;display:grid;justify-items:center;gap:4px;font:600 15px Fredoka,sans-serif}
+.item.on{border-color:var(--ok)}
+.item:disabled{opacity:.62;cursor:default}
+.sw{width:30px;height:30px;border-radius:8px;border:2px solid rgba(0,0,0,.15)}
+.price{display:flex;align-items:center;gap:4px;color:var(--soft)}
+.price svg{width:16px;height:16px}
+.close{float:right;border:0;background:var(--tile);border-radius:999px;min-height:44px;padding:0 16px;font:700 16px Fredoka,sans-serif}
+.lv{display:grid;gap:8px}
+.lv label,.ck label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--tile);cursor:pointer}
+.lv input,.ck input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.lv small,.ck small{display:block;color:var(--soft);font-size:14px}
+.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.tips{margin:0;padding-left:20px;color:var(--soft)}
+.tips li{margin:4px 0}
+.reset{border:2px solid #e11d48;background:none;color:#e11d48;border-radius:999px;min-height:44px;padding:0 18px;font:700 15px Fredoka,sans-serif;margin-top:16px}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Block Party</h1>
+  <div class="bar">
+    <span class="pill" id="pStage">Stage 1</span>
+    <span class="pill"><svg viewBox="0 0 20 20"><path d="M10 1 18 8 10 19 2 8Z" fill="#ffc21a"/><path d="M10 1 14 8H6Z" fill="#ffe27a"/></svg><span id="pGems">0</span></span>
+    <span class="pill" id="pStreak">Streak 0</span>
+    <button class="hb" id="bHome" type="button" hidden>Games</button>
+    <button class="hb" id="bShop" type="button">Shop</button>
+    <button class="hb" id="bGrown" type="button">Grown-ups</button>
+  </div>
+</header>
+<section id="lobby" hidden>
+  <div class="lb"><img id="lMe" alt="" hidden><div><h2 id="lHi">Pick a game</h2><p id="lSub"></p></div><div class="seg" id="lSeg" role="group" aria-label="Subject"><button type="button" data-sub="read">Reading</button><button type="button" data-sub="math">Math</button></div></div>
+  <div class="quests" id="quests"></div>
+  <div class="games" id="gGames"></div>
+</section>
+<main>
+  <div class="stage">
+    <canvas id="c3" aria-label="Your blocky runner on a 3D obstacle course"></canvas><canvas id="cv" aria-label="Your blocky runner on floating platforms in the sky"></canvas>
+    <div class="tag"><span id="tCourse"></span><span id="tHigh"></span></div>
+    <div class="dots" id="dots"></div>
+    <div class="hp" id="hp" hidden><b></b><u role="img"><i></i></u></div>
+    <div class="turn" id="turn" hidden><u><i id="tLeft"></i></u><b id="tGot">0</b></div>
+    <button class="act" id="bAct" type="button" hidden>Jump</button>
+    <div class="joy" id="joy" hidden aria-hidden="true"><i id="nub"></i></div>
+    <button class="back" id="bBack" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3.5 6 10l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+    <div class="over" id="start">
+      <h2>What do you want to play?</h2>
+      <p id="startMsg">Sixteen games. Pick your superpower.</p>
+      <div class="subs"><button class="sub rd" id="bPlay" type="button"><b aria-hidden="true">Abc</b>Reading</button><button class="sub mt" id="bMath" type="button"><b aria-hidden="true">123</b>Math</button></div>
+    </div>
+    <div class="over" id="clear" hidden>
+      <h2 id="clearT">Stage cleared!</h2>
+      <p id="clearM">+5 bonus gems</p>
+      <button class="go" id="bNext" type="button">Next stage</button>
+      <div class="two"><button class="hb boss" id="bBoss" type="button" hidden>Fight!</button><button class="hb" id="bLobby" type="button">All games</button></div>
+    </div>
+  </div>
+  <section id="card" aria-live="polite">
+    <p class="kind">How to play</p>
+    <p class="ask">Pick Reading or Math. Every right answer moves you ahead in the games. You can switch any time.</p>
+  </section>
+</main>
+
+<dialog id="dLeave"><div class="dl ask2">
+  <h2>Leave this game?</h2>
+  <p>You will start it over next time. Your gems are safe.</p>
+  <div class="two"><button class="go" id="bStay" type="button">Keep playing</button><button class="mini" id="bGone" type="button">Leave</button></div>
+</div></dialog>
+
+<dialog id="dShop"><div class="dl">
+  <button class="close" type="button" data-close>Done</button>
+  <h2>Shop</h2>
+  <div class="shophead"><img class="me" id="me" alt="Your character"><p class="pill" style="background:var(--tile);color:var(--ink)"><svg viewBox="0 0 20 20"><path d="M10 1 18 8 10 19 2 8Z" fill="#ffc21a"/><path d="M10 1 14 8H6Z" fill="#ffe27a"/></svg><span id="sGems">0</span> gems</p><button class="mini" id="bUnbuy" type="button" hidden>Undo</button></div>
+  <h3>Characters</h3><div class="grid" id="gChars"></div>
+  <h3>Buddies</h3>
+  <div class="grid" id="gPets"></div>
+  <h3>Shirts</h3><div class="grid" id="gShirts"></div>
+  <h3>Hats</h3><div class="grid" id="gHats"></div>
+</div></dialog>
+
+<dialog id="dGrown"><div class="dl">
+  <button class="close" type="button" data-close>Done</button>
+  <h2>Grown-ups</h2>
+  <button class="go rep" id="bReport" type="button">See progress report</button>
+  <p class="now" id="saveNote" style="color:var(--soft)"></p>
+  <h3>Player's age</h3>
+  <div class="pick" id="gAge"></div>
+  <h3>Grade in school</h3>
+  <div class="pick" id="gGrade"></div>
+  <div class="seg" id="gSub" role="group" aria-label="Subject for the settings below" style="margin:20px 0 0"></div>
+  <h3 id="hdSkill">How hard the questions are</h3>
+  <p class="now" id="tierNow"></p>
+  <input type="range" id="step" min="1" max="12" step="1" aria-label="Question difficulty, 1 to 12">
+  <div class="ck"><label><input type="checkbox" id="auto"><span>Adjust to how the player does<small>Harder after right answers, easier after misses</small></span></label></div>
+  <h3>Challenge types</h3>
+  <div class="ck" id="ck"></div>
+  <div class="ck"><label><input type="checkbox" id="turns"><span>Turns at the controls<small>After every few right answers, 10 to 22 seconds to run, race or throw</small></span></label></div>
+  <div class="ck" id="rq"><label><input type="checkbox" id="readq"><span>Read math questions out loud<small>Keeps the challenge on math, not on reading</small></span></label></div>
+  <h3>Read-aloud speed</h3>
+  <input type="range" id="rate" min="0.5" max="1.2" step="0.05" aria-label="Read-aloud speed">
+  <div class="ck"><label><input type="checkbox" id="snd"><span>Sound effects</span></label></div>
+  <h3>Tips</h3>
+  <ul class="tips">
+    <li>Sit together for the first few rounds and read along.</li>
+    <li>10 to 15 minutes a day beats one long session.</li>
+    <li>The game aims for about 3 in 4 right on the first try: enough wins to feel good, with some stretch.</li>
+    <li>Missed questions come back later until they stick, and weaker skills turn up more often.</li>
+    <li>On sentences and stories, have the player read out loud to you before tapping. The game can't hear reading, so your ear matters.</li>
+    <li>For math, ask "How did you get that?" Fingers, drawings and counting out loud are all good ways to solve.</li>
+  </ul>
+  <button class="reset" id="bReset" type="button">Reset gems, progress and report</button>
+</div></dialog>
+
+<dialog id="dReport"><div class="dl">
+  <button class="close" type="button" data-close>Done</button>
+  <h2>Progress report</h2>
+  <div id="rep"></div>
+  <div class="tip" id="tip" hidden></div>
+</div></dialog>
+
+<div class="wait" id="wait" role="status" hidden><h2 id="waitT">Getting your game ready</h2><u id="waitU"><i></i></u><p id="waitM"></p><div class="two"><button class="go" id="bRetry" type="button" hidden>Try again</button><button class="mini" id="bWaitX" type="button">All games</button></div></div>
+<script src="q.js?v=76ce142f"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const KEY='word-obby-v1';
+const GEM='<svg viewBox="0 0 20 20"><path d="M10 1 18 8 10 19 2 8Z" fill="#ffc21a"/><path d="M10 1 14 8H6Z" fill="#ffe27a"/></svg>';
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+
+const TYPES=[
+  ['hear','Listen and find','Sound out lookalike words'],
+  ['build','Word builder','Put sound chunks in order'],
+  ['rhyme','Rhyme time','Find the word that rhymes'],
+  ['gap','Missing word','Pick the word that fits'],
+  ['mean','Word meanings','Same or opposite'],
+  ['order','Mixed-up sentence','Put the words in order'],
+  ['quick','Quick read','Read a sentence fast: real or silly?'],
+  ['story','Story time','Read a short story, answer a question'],
+  ['part','Missing letters','Fill in the letters you hear'],
+  ['beats','Word beats','Count the beats in a word'],
+  ['start','Same start','Match the first sound'],
+  ['swap','Sound swap','Change one part to make a new word'],
+  ['odd','Odd one out','Find the word that does not belong'],
+  ['sight','Tricky words','Common words that break the rules'],
+  ['riddle','Riddle time','Use the clues to work it out'],
+  ['seq','What comes first?','Put the story in order']
+];
+const BANK=window.WORD_BANK,EXTRA=[['a','e','i','o','u','b','d','t'],['sh','ch','th','st','fr','ck','a','o'],['ai','ee','oa','igh','ow','oi','ar'],['ing','ble','tion','pen','re','mo','ful','ly']];
+/* ---- difficulty ----
+   S.skill is the player's overall step (0 to 11, with fractions). S.adj nudges each challenge type up or down from it.
+   Grade and "how does reading feel" choose the start; every answer after that moves it.
+   Age sets course length, the speed bonus and how many choices there are. */
+const TOP=BANK.length-1,clampN=(x,a,b)=>Math.max(a,Math.min(b,x));
+const AGES=[5,6,7,8,9,10,11,12],GRADES=['K','1','2','3','4','5','6','7+'],GRADE_START=[0,1,3,5,6,8,9,10],FEEL={hard:-3,ok:0,easy:2};
+const tier=type=>Math.round(clampN(S.skill+(type&&S.auto?S.adj[type]||0:0),0,TOP));
+function place(age,grade,feel){S.set=true;S.age=age;S.grade=grade;S.feel=feel;S.skill=clampN(GRADE_START[grade]+FEEL[feel],0,TOP);S.adj={};S.miss=0;S.warm=8;S.peak=Math.round(S.skill)}
+/* one answer: ok = right on the first try, tries = wrong taps. Roughly 3 in 4 right holds steady. Bigger moves for the first 8 answers, and in a long run of misses or wins. */
+function learn(type,ok,tries){
+  S.log[type]=(S.log[type]||[]).concat(ok?1:0).slice(-12);S.miss=ok?0:S.miss+1;
+  if(!S.auto)return;
+  const d=(ok?(S.streak>4?.17:.12):tries>1?-.55:-.42)*(S.warm>0||S.miss>2||S.streak>9?2.2:1);if(S.warm>0)S.warm--;
+  S.skill=clampN(S.skill+d*.7,0,TOP);S.adj[type]=clampN((S.adj[type]||0)+d*.5,-2,2);
+}
+/* ---- what the player needs ----
+   S.log: last 12 results per challenge type. S.pat: last 12 per spelling pattern. S.fix: missed questions, which come back
+   after 4, 12 and 30 more questions until they are right first try three times. S.days: one line per day, for the report. */
+const PATS=[['long','Longer words','imagination, dragon'],['silent','Silent e','cake, home'],['r','Bossy r','car, bird'],['team','Vowel teams','rain, boat'],['di','sh, ch, th, ck','ship, much'],['blend','Blends','stop, jump'],['short','Short vowels','cat, pig']];
+function pattern(w){w=w.toLowerCase();const v=w.replace(/([^aeiou])e$/,'$1').match(/[aeiouy]+/g)||[];
+  return /[^aeiou]le$/.test(w)||v.length>1&&w.length>4?'long':/[aeiou][^aeiouwxyr]e$/.test(w)?'silent':/[aeiou]r/.test(w)?'r':/ai|ay|ee|ea|oa|ow|oo|ou|oi|oy|igh|ie|ue|ew|au|aw/.test(w)?'team':/sh|ch|th|wh|ph|ck|ng/.test(w)?'di':/^[^aeiou]{2}|([^aeiou])(?!\1)[^aeiou]$/.test(w)?'blend':'short'}
+const soundWord=c=>c.type==='hear'?c.target:c.type==='build'?c.item.join(''):c.type==='rhyme'?c.item[0]:c.type==='part'?c.item[0].replace('_',c.item[1]):c.type==='swap'?c.item[3]:'';
+const label=c=>c.type[1]==='-'?c.item.l:soundWord(c)||(c.type==='sight'?c.target:c.type==='seq'?c.item.join(' '):c.type==='mean'?c.item[1]:c.type==='gap'?c.item[0].replace('___',c.item[1]):c.type==='order'?c.item:c.item[0]);
+const rate=l=>l&&l.length?l.reduce((a,b)=>a+b,0)/l.length:null;
+const weakPat=()=>{const w=PA().map(p=>[p[0],S.pat[p[0]]]).filter(([,l])=>l&&l.length>=5&&rate(l)<.7).sort((a,b)=>rate(a[1])-rate(b[1]))[0];return w&&w[0]};
+/* weaker challenge types turn up more often, at most about 3 times as often */
+const need=t=>{const l=S.log[t]||[];return 1+2.5*(1-(l.reduce((a,b)=>a+b,0)+1.5)/(l.length+2))};
+function weighted(l){let x=Math.random()*l.reduce((a,t)=>a+need(t),0);for(const t of l)if((x-=need(t))<=0)return t;return l[l.length-1]}
+const dayKey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function note(c){
+  const w=soundWord(c),p=c.item.p||w&&pattern(w),k=c.type+':'+label(c).slice(0,80),ms=Math.min(performance.now()-c.t0,c.type==='story'||c.type==='m-word'?150000:60000);
+  if(p)S.pat[p]=(S.pat[p]||[]).concat(c.first?1:0).slice(-12);
+  const d=S.days[dayKey()]||(S.days[dayKey()]={n:0,ok:0,ms:0,lvl:1});d.n++;if(c.first)d.ok++;d.ms+=Math.round(ms);
+  const keys=Object.keys(S.days).sort();while(keys.length>200)delete S.days[keys.shift()];
+  const f=S.fix[k];
+  if(!c.first){S.fix[k]={type:c.type,item:c.item,target:c.target||'',label:label(c),mix:c.mix||(f&&f.mix)||'',miss:(f?f.miss:0)+1,got:0,due:S.solved+4};
+    const all=Object.keys(S.fix);if(all.length>60)delete S.fix[all.sort((a,b)=>S.fix[a].due-S.fix[b].due)[0]]}
+  else if(f){f.got++;if(f.got>=3){delete S.fix[k];S.fixed=[{label:f.label,day:dayKey()}].concat(S.fixed).slice(0,30)}else f.due=S.solved+(f.got===1?12:30)}
+}
+/* longer courses as the stages go by */
+const N=()=>Math.min(12,(S.age&&S.age<7?6:S.age>10?9:8)+Math.floor((S.stage-1)/2));
+
+const SHIRTS=[{id:'own',name:'Original',c:null,cost:0},{id:'red',name:'Red',c:'#e63946',cost:0},{id:'blue',name:'Blue',c:'#2563eb',cost:6},{id:'lime',name:'Lime',c:'#84cc16',cost:8},{id:'purple',name:'Purple',c:'#8b5cf6',cost:10},{id:'orange',name:'Orange',c:'#f97316',cost:12},{id:'black',name:'Midnight',c:'#1f2937',cost:15},{id:'gold',name:'Gold',c:'#eab308',cost:30}];
+const HATS=[{id:'none',name:'No hat',cost:0},{id:'cap',name:'Cap',cost:10},{id:'top',name:'Top hat',cost:18},{id:'crown',name:'Crown',cost:25},{id:'viking',name:'Viking',cost:30},{id:'wizard',name:'Wizard',cost:40}];
+const bossHats=()=>PT?PT.BOSSES.map(b=>({id:b.hat,name:b.hatName,cost:1e9,boss:b.name.split(' the ')[0]})):[];
+const PRAISE=['Nice!','You got it!','Awesome!','Great reading!','Boom!','Super!','Way to go!'];
+
+const DEF={age:0,grade:-1,feel:'ok',skill:0,adj:{},log:{},pat:{},fix:{},fixed:[],days:{},era:0,at:0,miss:0,warm:8,peak:0,auto:true,char:'ace',recent:[],types:{hear:true,build:true,rhyme:true,gap:true,mean:true,order:true,quick:true,story:true,part:true,beats:true,start:true,swap:true,odd:true,sight:true,riddle:true,seq:true},pets:[],pet:'',petXp:{},boss:{n:0,at:0},book:[],courses:[],house:{},hown:[],kart:{c:'Red',p:'Plain',w:'',t:'No topper'},joke:{d:'',n:0},myst:{w:-1,n:0},rooms:0,adv:{at:'',bag:{},ch:0,snap:{},ends:[],got:[],lv:''},town:{n:0,done:[],now:'',k:0},plays:{},wins:0,day:{},rate:0.85,sound:true,gems:0,stage:1,step:0,streak:0,best:0,shirt:'own',hat:'none',owned:['red','none'],solved:0};
+/* ---- reading and math ----
+   S.subj is the subject being played. These fields belong to one subject at a time; the other subject's copy waits in S.alt. */
+const M=window.MATH,OWN=['set','feel','skill','adj','log','pat','fix','fixed','days','miss','warm','peak','types','recent'],other=k=>k==='math'?'read':'math',SUBJ={read:'Reading',math:'Math'};
+Object.assign(DEF,{turns:true,subj:'read',set:false,alt:{},readq:true,mbook:[]});
+const isMath=()=>S.subj==='math',TY=()=>isMath()?M.TYPES:TYPES,PA=()=>isMath()?M.PATS:PATS;
+const allOn=k=>Object.fromEntries((k==='math'?M.TYPES:TYPES).map(t=>[t[0],true]));
+function own(o,k){const f={};for(const x of OWN)f[x]=o[x]===undefined?DEF[x]:o[x];for(const x of['adj','log','pat','fix','days'])f[x]=obj(f[x]);for(const x of['fixed','recent'])f[x]=Array.isArray(f[x])?f[x].slice():[];f.set=!!f.set;f.types={...allOn(k)};for(const t in f.types)if(o.types&&o.types[t]===false)f.types[t]=false;return f}
+/* the same save, seen from subject k */
+function turn(s,k){if(s.subj===k)return s;const a={};for(const x of OWN)a[x]=s[x];return{...s,...own(obj(s.alt),k),alt:a,subj:k}}
+/* do something with the other subject's numbers in place, then put things back */
+function as(k,f){const was=S.subj;if(was===k)return f();S=turn(S,k);try{return f()}finally{S=turn(S,was)}}
+function setSubj(k){if(S.subj!==k){S=turn(S,k);lastType='';sinceFix=9;S.warm=Math.max(S.warm,S.set?0:8)}}
+let S=null,cur=null,lastType='',sinceFix=9;
+/* ---- the games ---- G = game being played, R = this round (k of n answered). The obby keeps its own place in S.step */
+const GAME=[['obby','Sky Obby','Leap to the top of 8 tall courses',0],['tale','Story Adventure','You pick the path. Six ways it can end!',1],['boss','Boss Battle','Word power beats silly giants',0],['lava','Floor is Lava','Hop across the room. Do not touch the floor!',0],['race','Turbo Race','Right answers fire your turbo',0],['dragon','Dragon Chase','Grab the gold! A 12-foot dragon is after you',0],['escape','Escape Room','Find the letters and crack the password',0],
+ ['myst','Weekly Mystery','Read the clues and catch the culprit',1],['silly','Silly Stories','You pick the words. Then hear your story!',1],['joke','Joke of the Day','Find the punchline',1],
+ ['pets','Pet Hatchery','Crack eggs and collect 24 pets',2],['park','Pet Park','Teach your buddy tricks and watch it grow',2],['town','Block Town','Build a town, one answer at a time',2],['course','Course Builder','Design your own obstacle course',2],['house','My House','Decorate your own room',2],['garage','Kart Garage','Paint your race kart',2]];
+const MNAME={boss:[,'Math power beats silly giants'],escape:[,'Find the numbers and crack the code'],myst:['Number Mystery','Use number clues to catch the culprit'],silly:['Silly Problems','Pick the silly parts. Then solve it!'],joke:['Math Joke of the Day','Find the punchline']};
+const GROUPS=['Play','Think and laugh','Create and collect'],X=window.EXTRA,NODOTS=['tale','boss','park','silly','joke','house','garage'],FREE=['park','house','garage'];
+const TAPS=['build','order','seq','m-build','m-order'];
+let G='obby',R={k:0,n:8},games=null,PT=null,lobbyOn=false;
+const obby=()=>G==='obby',rN=()=>obby()?N():R.n,rK=()=>obby()?S.step:R.k,gname=()=>GAME.find(g=>g[0]===G)[1];
+const QUEST=[['n',12,'Answer 12 questions',5],['s',5,'Get 5 right in a row',5],['g',3,'Play 3 different games',10]];
+function today(){const d=dayKey();if(S.day.d!==d)S.day={d,n:0,s:0,g:[],got:[]};return S.day}
+const qv=k=>{const v=today()[k];return Array.isArray(v)?v.length:v||0};
+function quests(){let t='';for(const[k,n,name,g]of QUEST)if(qv(k)>=n&&!today().got.includes(k)){S.day.got.push(k);S.gems+=g;t+=' Quest done! +'+g+' gems.'}return t}
+
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const words=t=>t.split(' ').map(w=>`<span class="w" data-say="${esc(/\d/.test(w)?'#'+w.replace(/[.,?!]$/,''):w.replace(/[^A-Za-z']/g,''))}">${esc(w)}</span>`).join(' ');
+
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.at=Date.now();keep();later()}
+function load(d){
+  let s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+  if(d&&d.S)s=d.S;
+  S=norm(s);
+}
+const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?{...x}:{};
+function norm(s){
+  const S=Object.assign({},DEF,s);S.types=Object.assign({},DEF.types,s.types||{});
+  S.owned=Array.isArray(s.owned)?s.owned:DEF.owned.slice();
+  for(const k of['own','none','red','ace','nova'])if(!S.owned.includes(k))S.owned.push(k);
+  for(const k of['adj','log','pat','fix','days','plays','day','petXp'])S[k]=obj(S[k]);S.pets=Array.isArray(S.pets)?S.pets.slice():[];S.boss={n:0,at:0,...obj(S.boss)};S.house=obj(S.house);S.kart={...DEF.kart,...obj(S.kart)};S.joke={...DEF.joke,...obj(S.joke)};S.myst={...DEF.myst,...obj(S.myst)};for(const k of['book','courses','hown'])S[k]=Array.isArray(S[k])?S[k].slice():[];S.town={n:0,now:'',k:0,...obj(S.town)};{const a={at:'',ch:0,lv:'',...obj(S.adv)};a.bag=obj(a.bag);a.snap=obj(a.snap);for(const k of['ends','got'])a[k]=Array.isArray(a[k])?a[k].slice():[];if(!window.ADV.P[a.at])a.at='';S.adv=a}S.town.done=Array.isArray(S.town.done)?S.town.done.slice():[];S.fixed=Array.isArray(S.fixed)?S.fixed:[];if(!S.age){S.skill=clampN(((s.level||1)-1)*3+(s.rise||0),0,TOP)}
+  if(s.set===undefined)S.set=!!S.age&&S.grade>=0;S.subj=S.subj==='math'?'math':'read';if(s.types===undefined||S.subj==='math')S.types=s.types||{};Object.assign(S,own(S,S.subj));S.alt=own(obj(S.alt),other(S.subj));S.mbook=Array.isArray(S.mbook)?S.mbook.slice():[];return S;
+}
+
+/* ---- saving to the player's Claude account ----
+   One private document per account, so progress follows them to another device. This device's copy always works on its own.
+   Nothing is written until the account's copy has been read, so a new device can never overwrite older progress. */
+const SYNC='word-obby-sync';let ref=null,cloud='wait',ready=false,busy=false,again=false,timer=0,lastSent='',pend=null,savedAt=0,playing=false;
+const joined=()=>{try{return localStorage.getItem(SYNC)===ref.path}catch(e){return false}};
+function join2(mine,theirs){
+  theirs=turn(theirs,mine.subj);
+  if(mine.era!==theirs.era)return mine.era>theirs.era?mine:theirs;
+  const win=(joined()?mine.at>=theirs.at:mine.solved>=theirs.solved)?mine:theirs,lose=win===mine?theirs:mine;
+  const out={...win,days:{...lose.days},owned:[...new Set(win.owned.concat(lose.owned))],pets:[...new Set(win.pets.concat(lose.pets))],petXp:{...lose.petXp},hown:[...new Set(win.hown.concat(lose.hown))],book:win.book.length>=lose.book.length?win.book:lose.book,courses:win.courses.length>=lose.courses.length?win.courses:lose.courses,boss:win.boss.n>=lose.boss.n?win.boss:lose.boss};for(const k in win.petXp)out.petXp[k]=Math.max(win.petXp[k]||0,out.petXp[k]||0);
+  for(const d in win.days)if(!out.days[d]||win.days[d].n>=out.days[d].n)out.days[d]=win.days[d];
+  {const a=win.adv,b=lose.adv;out.adv={...(a.at||!b.at?a:b),ch:Math.max(a.ch,b.ch),snap:{...b.snap,...a.snap},ends:[...new Set(a.ends.concat(b.ends))],got:[...new Set(a.got.concat(b.got))]}}
+  out.mbook=win.mbook.length>=lose.mbook.length?win.mbook:lose.mbook;
+  const A=win.alt.set||!lose.alt.set?win.alt:lose.alt;out.alt={...A,days:{...lose.alt.days,...win.alt.days}};if(!win.set&&lose.set)for(const k of OWN)out[k]=lose[k];
+  out.best=Math.max(win.best,lose.best);return out;
+}
+async function pull(){
+  if(!ref||busy)return;busy=true;
+  try{const s=await ref.get();if(s.metadata&&s.metadata.fromCache)throw{code:'unavailable'};
+    const raw=s.exists&&s.data().S;
+    if(raw){const theirs=norm(JSON.parse(JSON.stringify(raw))),m=join2(S,theirs),swap=m.solved!==S.solved||m.set!==S.set||m.alt.set!==S.alt.set||m.stage!==S.stage||m.step!==S.step||m.era!==S.era;lastSent=JSON.stringify(theirs);if(swap)pend=m;else{S=m;keep()}}
+    try{localStorage.setItem(SYNC,ref.path)}catch(e){}
+    ready=true;cloud='on';settle();
+  }catch(e){cloud='off';if(e&&e.code==='unavailable')setTimeout(pull,20000+Math.random()*10000)}
+  busy=false;if(ready&&!pend)later();
+}
+/* use the account's copy as soon as no jump is under way */
+function settle(){
+  if(!pend)return false;const idle=!playing||lobbyOn||(cur?!cur.done:$('sFeel'));if(!idle)return false;
+  const home=lobbyOn||$('sFeel');take();if(playing){if(home)lobby();else next()}return true}
+function take(){S=turn(pend,S.subj);pend=null;if(S.step>=N())nextStage();keep();dress();rebuild();hello()}
+/* at most one save every 5 seconds, also while playing without a break */
+function later(){if(!ready||pend||timer)return;timer=setTimeout(push,5000)}
+async function push(){
+  clearTimeout(timer);timer=0;if(!ready||pend)return;if(busy){again=true;return}
+  const j=JSON.stringify(S);if(j===lastSent)return;busy=true;
+  try{await ref.set({S:JSON.parse(j)});lastSent=j;cloud='on';savedAt=Date.now()}catch(e){cloud=e&&e.code==='unavailable'?'retry':'off';if(cloud==='retry')timer=setTimeout(push,15000+Math.random()*10000)}
+  busy=false;if(again){again=false;later()}
+}
+async function connect(){
+  try{const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);const id=db&&user&&await user.id();if(!id){cloud='off';return}
+    ref=db.doc('data/users/'+id+'/progress');await pull()}catch(e){cloud='off'}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)push();else if(ready)push().then(pull)});
+
+/* sound */
+let ac=null;
+function tone(f,d,type,v,when){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(when||0);o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={ok(){tone(660,.12,'square',.05);tone(990,.2,'square',.05,.1)},no(){tone(220,.22,'triangle',.12)},clear(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'square',.05,i*.12))},buy(){tone(880,.1,'sine',.1);tone(1320,.15,'sine',.1,.08)}};
+
+/* speech: recorded clips, in one pack per step of difficulty. voice.json maps text to [pack, byte offset, length] */
+const au=new Audio();let clips=null,sayId=0,lastUrl='';
+const packs=new Map();let ixP=null;
+/* give up on a stalled download so the page never waits forever */
+const get=(u,ms,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).then(async r=>{if(!r.ok)throw 0;return o.json?await r.json():await r.arrayBuffer()}).finally(()=>clearTimeout(t))};
+const ixReady=()=>ixP||(ixP=get('voice2.json?v=76ce142f',30000,{json:1}).then(j=>{clips=j}).catch(()=>{ixP=null}));
+/* small voice files, newest 14 kept in memory */
+const pack=p=>{let q=packs.get(p);if(q)packs.delete(p);else q=get('v/'+p+'.mp3',20000).catch(()=>{packs.delete(p);return null});packs.set(p,q);while(packs.size>14)packs.delete(packs.keys().next().value);return q};
+/* fetch the sound for these lines ahead of time */
+const early=L=>{if(clips)[...new Set(L.flatMap(split).map(x=>clips[x.toLowerCase()]).filter(Boolean).map(c=>c[0]))].slice(0,5).forEach(pack)};
+const SILENT='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
+/* phones only allow sound that starts from a tap, so the Play button unlocks this one player */
+function unlock(){au.src=SILENT;au.play().catch(()=>{})}
+function noSound(){if(cur&&cur.done)return;fb('No sound? Turn up the volume, then tap the speaker button.','hint')}
+function deviceSay(t){if(!('speechSynthesis' in window)){noSound();return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=S.rate;u.lang='en-US';speechSynthesis.speak(u)}catch(e){noSound()}}
+/* a longer text that has no recording of its own: find the fewest recorded pieces (sentences, or halves of a sentence) that make it up */
+function split(t){if(!clips||clips[t.toLowerCase()]||!t.includes(' ')||t.startsWith('say:'))return[t];const w=t.split(' '),best=Array(w.length+1);best[0]=[];for(let i=0;i<w.length;i++)if(best[i])for(let j=w.length;j>i+1;j--){const p=w.slice(i,j).join(' ');if(clips[p.toLowerCase()]&&(!best[j]||best[j].length>best[i].length+1))best[j]=best[i].concat(p)}return best[w.length]||[t]}
+async function say(t){
+  let L=(Array.isArray(t)?t:[t]).filter(Boolean);if(!L.length)return;const id=++sayId;if(!clips)await ixReady();L=L.flatMap(split);
+  const cs=L.map(x=>clips&&clips[x.toLowerCase()]),bufs=cs.every(Boolean)?await Promise.all(cs.map(c=>pack(c[0]))):[];if(id!==sayId)return;
+  if(!bufs.length||bufs.some(b=>!b)){deviceSay(L.join(' ').replace('say:','The word is: '));return}
+  if(lastUrl)URL.revokeObjectURL(lastUrl);
+  lastUrl=URL.createObjectURL(new Blob(cs.map((c,i)=>bufs[i].slice(c[1],c[1]+c[2])),{type:'audio/mpeg'}));
+  au.src=lastUrl;au.defaultPlaybackRate=au.playbackRate=S.rate;
+  try{await au.play()}catch(e){if(id===sayId&&e.name!=='AbortError')noSound()}
+}
+
+/* wait for the voice to finish, but never for long */
+function spoken(){return new Promise(r=>{const e=()=>{au.removeEventListener('ended',e);r()};au.addEventListener('ended',e);setTimeout(e,8000)})}
+
+/* header */
+/* the buddy pet grows with every right answer; bosses wake as questions are answered */
+const lvOf=k=>PT&&k?PT.petLevel(S.petXp[k]):1,nick=k=>PT.petName(k).split(' the ')[0];
+const awake=()=>eng!=='none'&&!!PT&&S.solved>=S.boss.at,bossOf=n=>PT.BOSSES[n%8],bossNow=()=>awake()?S.boss.n:Math.max(0,S.boss.n-1),bname=b=>b.name.split(' the ')[0];
+const helps=()=>G==='boss'&&!!S.pet&&S.streak>0&&S.streak%3===0&&R.k+1<R.n;
+function petLearn(first){if(!S.pet||!PT)return'';const a=lvOf(S.pet);S.petXp[S.pet]=(S.petXp[S.pet]||0)+(first?2:1);const b=lvOf(S.pet),t=PT.TRICKS;
+  const tr=b>a?t[b-1][0]:t[Math.floor(Math.random()*b)][0];setTimeout(()=>obby()?PT.doTrick(palM,tr):games.trick(tr),b>a?900:G==='boss'?900:350);
+  if(b>a){setTimeout(()=>sfx.buy(),500);return' '+nick(S.pet)+' is level '+b+' and learned '+t[b-1][1]+'!'}return''}
+function hud(){document.querySelector('.stage').classList.toggle('idle',eng!=='none'&&(idle()||!world));$('bBack').hidden=!$('start').hidden||lobbyOn;$('hp').hidden=G!=='boss'||lobbyOn||!games;if(G==='boss'&&R.b){$('hp').querySelector('b').textContent=R.b.name;$('hp').querySelector('i').style.width=Math.max(0,1-R.k/R.n)*(1-Math.min(.35,(R.hits||0)*.012))*100+'%';$('hp').querySelector('u').setAttribute('aria-label',Math.max(0,R.n-R.k)+' of '+R.n+' power left')}$('dots').hidden=NODOTS.includes(G)||G==='course'&&!R.play;$('pStage').textContent='Stage '+S.stage;$('pStage').hidden=lobbyOn||!obby();$('bHome').hidden=lobbyOn||!playing||!S.age;$('pGems').textContent=S.gems;$('pStreak').textContent='Streak '+S.streak;tag();
+  $('dots').innerHTML=Array.from({length:rN()},(_,i)=>`<i class="${i<rK()?'on':''}"></i>`).join('')}
+
+/* challenges */
+/* a short stand-in for a question, so a long history fits in the save */
+const mark6=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)},LONGAGO=900;
+const GENQ=window.GENQ;
+function pick(type,ease){
+  if(type[1]==='-'){const t=Math.max(0,tier(type)-ease),wp=S.auto&&!ease&&Math.random()<.5&&weakPat()||'';let it,k;for(let i=0;i<14;i++){it=M.make(type,t,wp);k=mark6(type+it.l);if(!S.recent.includes(k))break}S.recent=S.recent.filter(x=>x!==k).concat(k).slice(-LONGAGO);return it}
+  const t=Math.max(0,tier(type)-ease),list=t===TOP?BANK[t][type].concat(BANK[t-1][type]):BANK[t][type],key=x=>mark6(type+t+JSON.stringify(x));
+  const note=k=>{S.recent=S.recent.filter(x=>x!==k).concat(k).slice(-LONGAGO)};
+  let fresh=list.filter(x=>!S.recent.includes(key(x)));
+  const wp=S.auto&&!ease&&Math.random()<.5&&weakPat();
+  /* most questions are made on the spot; the rest come from the hand-written set. What was tested decides if it is new, not the wrong answers. */
+  if(Math.random()<.8||!fresh.length){let g,k;for(let i=0;i<14;i++){g=GENQ.make(type,t,wp?w=>pattern(w)===wp:null);if(!g)break;k=mark6(type+t+(typeof g==='string'?g:type==='build'||type==='seq'||type==='beats'?g.join():type==='story'||type==='mean'?g.slice(0,type==='mean'?3:2).join():type==='swap'?g.slice(0,4).join():type==='riddle'?g[1]+g[0].length:g.slice(0,type==='hear'||type==='sight'?1:2).join()));if(!S.recent.includes(k))break}if(g){note(k);return g}}
+  if(wp){const f=fresh.filter(x=>type==='hear'?x.some(w=>pattern(w)===wp):type==='build'?pattern(x.join(''))===wp:type==='rhyme'?pattern(x[0])===wp:true);if(f.length)fresh=f}
+  if(!fresh.length)fresh=list.slice().sort((a,b)=>S.recent.indexOf(key(a))-S.recent.indexOf(key(b))).slice(0,2);
+  const it=rnd(fresh);note(key(it));return it;
+}
+function next(){
+  if(pend)take();
+  let on=TY().map(t=>t[0]).filter(t=>S.types[t]);if(!on.length){on=[TY()[0][0]];S.types[on[0]]=true}
+  let opts=on.length>1?on.filter(t=>t!==lastType):on;
+  /* after two misses in a row: a friendlier question, from the types going best */
+  const ease=S.auto&&S.miss>=2?1:0;if(ease)opts=opts.slice().sort((a,b)=>(S.adj[b]||0)-(S.adj[a]||0)).slice(0,2);
+  sinceFix++;
+  if(S.auto&&!ease&&sinceFix>2){const f=Object.values(S.fix).filter(x=>x.due<=S.solved&&S.types[x.type]).sort((a,b)=>a.due-b.due)[0];
+    if(f){sinceFix=0;lastType=f.type;cur={type:f.type,item:f.item,target:f.target,again:true,ease:0,tries:0,first:true,done:false,built:0};show();return}}
+  const type=S.auto&&!ease?weighted(opts):rnd(opts);lastType=type;if(isMath())pack(15).then(()=>pack(16+(tier('m-word')>>2)));else pack(tier(type)).then(()=>pack(21+tier(type)));
+  cur={type,item:pick(type,ease),ease,tries:0,first:true,t0:performance.now(),done:false,built:0};show();
+}
+const choices=l=>shuf(l.map((t,i)=>[t,i]).slice(0,cur.ease?2:9)).map(([t,i])=>`<button class="opt" type="button" data-v="${i}">${esc(t)}</button>`).join('');
+const spokenWord=c=>c.type==='build'?c.item.join(''):c.type==='part'?c.item[0].replace('_',c.item[1]):c.type==='beats'?c.item[0]:c.target;
+/* fractions look like fractions, but still read as 3/4 */
+const fx=t=>esc(t).replace(/(\d+)\/(\d+)/g,'<span class="fr"><i>$1</i><s>/</s><b>$2</b></span>').replace('___','<span class="gap" id="gap">&nbsp;</span>');
+const hasFr=t=>/\d\/\d/.test(t);
+function mathCard(c){const q=c.item,long=t=>String(t).length>9;let h=`<p class="kind">${M.TYPES.find(t=>t[0]===c.type)[1]}</p><div class="mh"><p class="ask mq">${q.k==='What is'?'What is the answer?':fx(q.k)}</p><button class="mini" id="readall" type="button">${SPK} Read it</button></div>`;
+  if(q.g)h+=`<div class="pic">${M.draw(q.g)}</div>`;
+  if(q.x)h+=q.st?`<p class="story">${words(q.x)}</p>`:`<p class="word big mx">${fx(q.x)}${q.eq?' = ?':''}</p>`;
+  if(q.seq){c.seq=q.seq;let m;do m=shuf(q.seq.concat(q.d.slice(0,c.ease?0:9)));while(m.slice(0,q.seq.length).join()===q.seq.join());
+    h+=`<div class="slots">${q.seq.map((_,i)=>`<span class="slot" id="s${i}"></span>`).join('')}</div><div class="tiles">${m.map(t=>`<button class="tile" type="button" data-v="${esc(t)}">${fx(t)}</button>`).join('')}</div>`}
+  else{const l=[q.a].concat(q.o).map((t,i)=>[t,i]),show=q.yn?l.sort((a,b)=>a[0]==='Yes'?-1:1):shuf(l.slice(0,c.ease?2:S.age&&S.age<7?3:4));
+    h+=`<div class="opts${show.some(x=>long(x[0]))&&show.length>2?' md':''}">${show.map(([t,i])=>`<button class="opt${q.yn?t==='Yes'?' yes':' no':''}" type="button" data-v="${i}">${fx(t)}</button>`).join('')}</div>`}
+  return h+'<div class="pic" id="hp2"></div>'}
+/* after a right answer: say the whole fact if it is short, or just the answer */
+const mathSay=q=>{const l=M.say(q.done||[q.l]);return l.length<8&&!q.seq&&!/___,|, ___/.test(q.x||'')?l:q.seq&&!q.x?null:M.say([q.seq?q.x:q.a])};
+function show(){
+  const c=cur,card=$('card');let h='';
+  if(c.type[1]==='-')h=mathCard(c);
+  else if(c.type==='hear'){
+    if(!c.target){const wp=S.auto&&weakPat(),l=wp?c.item.filter(w=>pattern(w)===wp):[];c.target=rnd(l.length?l:c.item)}
+    h=`<p class="kind">Listen and find</p><p class="ask">Tap the word you hear.</p><button class="hear" id="replay" type="button">${SPK} Hear the word</button><div class="opts">${shuf(c.ease||S.age&&S.age<7?[c.target].concat(shuf(c.item.filter(x=>x!==c.target)).slice(0,2)):c.item).map(w=>`<button class="opt" type="button" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+  }else if(c.type==='build'){
+    const t=tier('build'),pool=shuf(EXTRA[t>7?3:t>5?2:t>2?1:0].filter(x=>!c.item.includes(x)));
+    const tiles=shuf(c.item.concat(pool.slice(0,c.ease||t<3?1:t<8?2:3)));
+    h=`<p class="kind">Word builder</p><p class="ask">Listen, then tap the chunks in order to build the word.</p><button class="hear" id="replay" type="button">${SPK} Hear the word</button><div class="slots">${c.item.map((_,i)=>`<span class="slot" id="s${i}"></span>`).join('')}</div><div class="tiles">${tiles.map(t=>`<button class="tile" type="button" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+  }else if(c.type==='rhyme'){
+    h=`<p class="kind">Rhyme time</p><p class="ask">Which word rhymes with this one?</p><p class="word">${words(c.item[0])}</p><button class="mini" id="replay" type="button" style="margin-bottom:16px">${SPK} Hear it</button><div class="opts">${choices(c.item.slice(1))}</div>`;
+  }else if(c.type==='gap'){
+    const[a,b]=c.item[0].split('___');h=`<p class="kind">Missing word</p><p class="ask">Which word fits in the gap?</p><p class="sent">${words(a.trim())} <span class="gap" id="gap">&nbsp;</span>${b.startsWith(' ')?' ':''}${words(b.trim())}</p><div class="opts">${choices(c.item.slice(1))}</div>`;
+  }else if(c.type==='mean'){
+    const op=c.item[0]==='opposite';h=`<p class="kind">Word meanings</p><p class="ask">Which one means the <b>${op?'opposite of':'same as'}</b> this word?</p><p class="word">${words(c.item[1])}</p><div class="opts">${choices(c.item.slice(2))}</div>`;
+  }else if(c.type==='order'){
+    c.seq=c.item.split(' ');let m;do m=shuf(c.seq);while(m.join()===c.seq.join());
+    h=`<p class="kind">Mixed-up sentence</p><p class="ask">Tap the words in order. The first word starts with a capital.</p><div class="slots line">${c.seq.map((_,i)=>`<span class="slot" id="s${i}"></span>`).join('')}</div><div class="tiles">${m.map(t=>`<button class="tile" type="button" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+  }else if(c.type==='sight'){
+    if(!c.target)c.target=rnd(c.item);const l=c.ease||S.age&&S.age<7?[c.target].concat(shuf(c.item.filter(x=>x!==c.target)).slice(0,2)):c.item;
+    h=`<p class="kind">Tricky words</p><p class="ask">These words break the rules. Tap the one you hear.</p><button class="hear" id="replay" type="button">${SPK} Hear the word</button><div class="opts">${shuf(l).map(w=>`<button class="opt" type="button" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+  }else if(c.type==='part'){
+    const[a,b]=c.item[0].split('_');h=`<p class="kind">Missing letters</p><p class="ask">Listen. Which letters are missing?</p><button class="hear" id="replay" type="button">${SPK} Hear the word</button><p class="word big">${esc(a)}<span class="gap" id="gap">&nbsp;</span>${esc(b)}</p><div class="opts">${choices(c.item.slice(1))}</div>`;
+  }else if(c.type==='beats'){
+    const n=c.item[1],l=(n>4?[2,3,4,5]:[1,2,3,4]).filter(x=>!c.ease||Math.abs(x-n)<2);h=`<p class="kind">Word beats</p><p class="ask">Say it and clap. How many beats do you hear?</p><p class="word">${words(c.item[0])}</p><button class="mini" id="replay" type="button" style="margin-bottom:16px">${SPK} Hear it</button><div class="opts">${l.map(x=>`<button class="opt" type="button" data-v="${x}">${x}</button>`).join('')}</div>`;
+  }else if(c.type==='start'){
+    h=`<p class="kind">Same start</p><p class="ask">Which word starts with the same <b>sound</b>? Say each one.</p><p class="word">${words(c.item[0])}</p><button class="mini" id="replay" type="button" style="margin-bottom:16px">${SPK} Hear it</button><div class="opts">${choices(c.item.slice(1))}</div>`;
+  }else if(c.type==='swap'){
+    const[w,a,b]=c.item,i=w.indexOf(a);h=`<p class="kind">Sound swap</p><p class="ask">Change <b>${esc(a)}</b> to <b>${esc(b)}</b>. What is the new word?</p><p class="word big">${esc(w.slice(0,i))}<span class="pic2">${esc(a)}</span>${esc(w.slice(i+a.length))}</p><button class="mini" id="replay" type="button" style="margin-bottom:16px">${SPK} Hear ${esc(w)}</button><div class="opts">${choices(c.item.slice(3))}</div>`;
+  }else if(c.type==='odd'){
+    h=`<p class="kind">Odd one out</p><p class="ask">${c.ease?'Two':'Three'} of these go together. Tap the one that does not belong.</p><div class="opts">${shuf(c.item.map((t,i)=>[t,i]).slice(0,c.ease?3:4)).map(([t,i])=>`<button class="opt" type="button" data-v="${i}">${esc(t)}</button>`).join('')}</div>`;
+  }else if(c.type==='riddle'){
+    h=`<p class="kind">Riddle time</p><p class="ask">Read the clues. What am I?</p><p class="sent">${words(c.item[0])}</p><button class="mini" id="readall" type="button" style="margin-bottom:16px">${SPK} Read it to me</button><div class="opts">${choices(c.item.slice(1))}</div>`;
+  }else if(c.type==='seq'){
+    c.seq=c.item;let m;do m=shuf(c.seq);while(m.join()===c.seq.join());
+    h=`<p class="kind">What comes first?</p><p class="ask">Read all three. Tap them in the order they happened.</p><div class="slots col">${c.seq.map((_,i)=>`<span class="slot" id="s${i}">${i+1}.</span>`).join('')}</div><div class="tiles col">${m.map(t=>`<button class="tile" type="button" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+  }else if(c.type==='quick'){
+    h=`<p class="kind">Quick read</p><p class="ask">Read it. Could this really happen?</p><p class="sent">${words(c.item[0])}</p><div class="opts"><button class="opt yes" type="button" data-v="1">Yes</button><button class="opt no" type="button" data-v="0">No</button></div>`;
+  }else{
+    h=`<p class="kind">Story time</p><p class="ask">Read the story, then answer.</p><p class="story">${words(c.item[0])}</p><button class="mini" id="readall" type="button">${SPK} Read it to me</button><p class="q">${words(c.item[1])}</p><div class="opts col">${shuf(c.item[2].map((t,i)=>[t,i])).map(([t,i])=>`<button class="opt" type="button" data-v="${i}">${esc(t)}</button>`).join('')}</div>`;
+  }
+  card.innerHTML=(c.again?h.replace('</p>',' <span class="again">One more try</span></p>'):h)+'<p class="fb" id="fb"></p>';
+  {const o=card.querySelector('.opts');if(o&&[...o.children].some(b=>b.textContent.length>10))o.classList.add('lg')}
+  /* stories have been hard lately: read it out loud first, so the player can follow along */
+  if(c.type==='story'&&S.auto&&(S.log.story||[]).length>=4&&rate(S.log.story)<.55)setTimeout(()=>{if(cur===c&&!c.done)say(c.item[0])},600);
+  if(c.type[1]==='-'&&S.readq)setTimeout(()=>{if(cur===c&&!c.done)say(M.say(c.item.s))},300);
+  $('card').querySelectorAll('.opt,.tile').forEach(b=>{for(let f=parseFloat(getComputedStyle(b).fontSize);b.scrollWidth>b.clientWidth+1&&f>14;)b.style.fontSize=(f-=1.5)+'px'});
+  if(c.type==='hear'||c.type==='sight')setTimeout(()=>cur===c&&!lobbyOn&&say('say:'+c.target),300);
+  if(c.type==='part'||c.type==='beats')setTimeout(()=>cur===c&&!lobbyOn&&say('say:'+spokenWord(c)),300);
+  if(c.type==='build')setTimeout(()=>cur===c&&!lobbyOn&&say('say:'+c.item.join('')),300);
+  c.t0=performance.now();
+}
+function fb(t,cls){const f=$('fb');if(f){f.textContent=t;f.className='fb '+cls}}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+
+function right(btn){
+  cur.done=true;if(btn&&btn.classList.contains('opt'))btn.classList.add('ok');
+  let g=cur.first?2:1,extra='';
+  if(cur.type==='quick'&&cur.first){const lim=2500+cur.item[0].split(' ').length*(S.age<8?1000:S.age<10?800:650);if(performance.now()-cur.t0<lim){g++;extra=' Speedy reader bonus!'}}
+  if(cur.type==='m-true'&&cur.first&&performance.now()-cur.t0<(S.age<8?9000:7000)+tier()*600){g++;extra=' Speedy math bonus!'}
+  S.gems+=g;S.streak++;S.best=Math.max(S.best,S.streak);S.solved++;
+  note(cur);learn(cur.type,cur.first,cur.tries);S.days[dayKey()].lvl=tier()+1;{const d=today();d.n++;d.s=Math.max(d.s,S.streak);extra+=quests()}extra+=petLearn(cur.first);if(helps())extra+=' '+nick(S.pet)+' strikes too!';if(S.auto&&tier()>S.peak){S.peak=tier();extra+=isMath()?' Level up! Trickier math ahead.':' Level up! Trickier words ahead.'}
+  fb(rnd(PRAISE).replace('reading',isMath()?'math':'reading')+' +'+g+' gems.'+extra,'good');sfx.ok();
+  let talk=null;const c=cur;if(c.type==='m-gap'&&$('gap')||c.type==='m-pat')$('gap').textContent=c.item.a;
+  if(c.type==='gap'||c.type==='part'){const e=$('gap');e.textContent=c.item[1]}
+  const line=c.type[1]==='-'?mathSay(c.item):c.type==='build'?c.item.join(''):c.type==='gap'?c.item[0].replace('___',c.item[1]):c.type==='order'?c.item:c.type==='part'?spokenWord(c):c.type==='swap'?c.item[3]:c.type==='seq'?c.item[2]:'';
+  if(line){talk=spoken();say(line)}
+  R.q=(R.q||0)+1;if(c.first)R.f=(R.f||0)+1;
+  if(obby()){dress();jump(talk)}else advance(talk);
+}
+function wrong(btn){
+  if((cur.type==='hear'||cur.type==='sight')&&btn&&!cur.mix)cur.mix=btn.dataset.v;
+  cur.first=false;cur.tries++;S.streak=0;sfx.no();wob=performance.now();if(obby())world&&world.wobble();else games.wrong(btn?[...$('card').querySelectorAll('.opt')].indexOf(btn):-1);
+  if(btn){shake(btn);if(btn.classList.contains('opt'))btn.disabled=true}
+  const t=cur.type;
+  if(t[1]==='-'){const c=cur,q=c.item;fb(q.h,'hint');if(q.hp&&$('hp2')&&!$('hp2').innerHTML)$('hp2').innerHTML=M.draw(q.hp);if(S.readq)setTimeout(()=>{if(cur===c&&!c.done)say(q.h)},400)}
+  else if(t==='part'){fb('Not quite. Listen for the sound in the gap.','hint');aft(()=>say('say:'+spokenWord(cur)))}
+  else if(t==='beats'){fb('Clap once for each beat. Try it slowly.','hint');aft(()=>say(cur.item[0]))}
+  else if(t==='start'){fb('You picked “'+btn.textContent+'”. Does it start like “'+cur.item[0]+'”?','hint');aft(()=>say(btn.textContent))}
+  else if(t==='swap')fb('Take away “'+cur.item[1]+'”, put “'+cur.item[2]+'” in its place, and read it.','hint');
+  else if(t==='odd'){fb('“'+btn.textContent+'” goes with the others. What do they share?','hint');aft(()=>say(btn.textContent))}
+  else if(t==='riddle')fb('Read the clues again. Does your answer fit every one?','hint');
+  else if(t==='seq')fb(cur.built?'What would happen right after that?':'Which one had to happen before the others?','hint');
+  else if(t==='hear'||t==='sight'){fb('Not quite. Listen again and look at each letter.','hint');aft(()=>say('say:'+cur.target))}
+  else if(t==='build'){fb('That chunk doesn\u2019t come next. Listen again.','hint');aft(()=>say('say:'+cur.item.join('')))}
+  else if(t==='rhyme'){fb('Say both words out loud. Do the endings sound the same?','hint');aft(()=>say(cur.item[0]))}
+  else if(t==='gap')fb('Try that word in the sentence. Does it make sense? Pick another.','hint');
+  else if(t==='mean')fb('Not that one. '+(cur.item[0]==='opposite'?'Look for the word that is most different.':'Look for the word that means the same.'),'hint');
+  else if(t==='order')fb(cur.built?'Read what you have so far. What comes next?':'Look for the word with a capital letter.','hint');
+  else if(t==='quick')fb('Hmm, read it once more. Tap a word to hear it.','hint');
+  else fb('Look back at the story. Tap any word to hear it.','hint');
+  hud();save();
+}
+
+$('card').addEventListener('click',e=>{
+  const w=e.target.closest('.w');
+  if(w){say(w.dataset.say[0]==='#'?M.speak(w.dataset.say.slice(1)):w.dataset.say);w.classList.add('lit');setTimeout(()=>w.classList.remove('lit'),700);return}
+  if(!cur)return;
+  if(e.target.closest('#replay')){say(['rhyme','start','swap'].includes(cur.type)?cur.item[0]:'say:'+spokenWord(cur));return}
+  if(e.target.closest('#readall')){say(cur.type[1]==='-'?M.say(cur.item.s):cur.item[0]);return}
+  const b=e.target.closest('button.opt,button.tile');if(!b||b.disabled||cur.done)return;
+  judge(b);
+});
+function judge(b){
+  const v=b.dataset.v,t=cur.type;
+  if(t==='hear'||t==='sight')v===cur.target?right(b):wrong(b);
+  else if(t==='quick'||t==='beats')+v===cur.item[1]?right(b):wrong(b);
+  else if(!TAPS.includes(t))v==='0'?right(b):wrong(b);
+  else{const seq=cur.seq||cur.item;
+    if(v===seq[cur.built]){const s=$('s'+cur.built);if(t[1]==='-')s.innerHTML=fx(v);else s.textContent=(t==='seq'?cur.built+1+'. ':'')+v;s.classList.add('full');b.classList.add('used');cur.built++;tone(520+cur.built*90,.1,'sine',.08);if(cur.built===seq.length)right(null);else if(t==='seq')say(v)}
+    else wrong(b);
+  }
+}
+
+/* game world */
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0;
+function size(){const d=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0)}
+const cro=new ResizeObserver(size);cro.observe(cv);
+const OFF=[0,-28,12,-40,-6,-30,16,-36,-14];
+const sc=()=>Math.min(1.3,Math.max(.75,H/320));
+const gap=()=>Math.max(130,Math.min(210,W*.3));
+const PX=i=>90+i*gap(),PY=i=>H*.64+OFF[i%9]*sc();
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let anim=null,camX=0,wob=0,parts=[];
+const CLOUDS=Array.from({length:7},(_,i)=>({x:i*190+40,y:.1+(i*37%5)*.06,s:.7+(i%3)*.25}));
+const ISLES=Array.from({length:6},(_,i)=>({x:i*260+120,y:.3+(i%3)*.08,w:60+(i%2)*40}));
+
+let world=null,WC=null,eng='load',want3=null;const idle=()=>!$('start').hidden||!!$('sFeel');
+/* say a hint a moment after a miss, only if that question is still up */
+function aft(f){const q=cur;setTimeout(()=>{if(cur===q&&!lobbyOn)f()},400)}
+function tag(){if(!obby()&&games){const[a,b]=G==='tale'?['','']:games.tags();$('tCourse').textContent=a;$('tHigh').textContent=b;$('tCourse').hidden=!a;$('tHigh').hidden=!b;return}$('tCourse').textContent=world?world.name():'';$('tHigh').textContent=world?'Height '+world.height(S.step)+' m':'';$('tCourse').hidden=$('tHigh').hidden=!world}
+function jump(talk){const a=S.step,b=Math.min(N(),a+1),ms=still.matches?200:world?1350:650;anim={a,b,t0:performance.now(),d:ms};S.step=b;if(world)world.jump(a,b,ms);hud();save();
+  const me=cur;Promise.all([talk,new Promise(r=>setTimeout(r,ms+450))]).then(()=>{if(cur!==me)return;if(S.step>=N())clearStage();else mine(next)})}
+/* the other games: one more answer done */
+function advance(talk){const pet=helps();R.k+=pet?2:1;const ms=games.right({first:cur.first,k:R.k,n:R.n,pet});if(PT)dress();if(G==='town')S.town.k=R.k;hud();save();
+  const me=cur;Promise.all([talk,new Promise(r=>setTimeout(r,ms+350))]).then(()=>{if(cur!==me)return;if(G==='tale'){R.k=0;page(R.to);return}if(R.k>=R.n&&G!=='myst'&&G!=='escape')finish();else if(G==='myst'&&R.k%2===0)clue();else if(G==='escape')foundLetter();else mine(next)})}
+const RUN={lava:['The floor is lava!','The floor is lava! Do not touch it. Each right answer is one jump.','Jump!'],dragon:['Run!','Cinder the dragon is 12 feet tall. That is as tall as two grown-ups! You took her gold, and she wants it back.','Run!']};
+function runCard(g){const[k,t,b]=RUN[g];card(`<p class="kind">${k}</p><p class="sent">${words(t)}</p><button class="mini" id="bTaunt" type="button" style="margin-bottom:16px">${SPK} Read it to me</button><br><button class="go" id="bFight" type="button">${b}</button>`);$('bTaunt').onclick=()=>say(t);$('bFight').onclick=()=>{hush();next()}}
+/* your turn: every few right answers, the player takes the controls. Right the first time means a longer turn. */
+const TURN={obby:[3,'Run, jump, and grab the coins!','Use the joystick to steer. Tap Jump to leap over gaps and logs.','Jump'],course:[3,'Run, jump, and grab the coins!','Use the joystick to steer. Tap Jump to leap over gaps and logs.','Jump'],race:[2,'Drive, grab the coins, and miss the cones!','Steer with the joystick, or slide your finger on the road. Coins make you faster.',''],boss:[2,'Throw, and stay out of the red circles!','Move with the joystick. Tap Throw when the boss is in front of you.','Throw'],lava:[2,'Jump from cushion to cushion!','Move with the joystick. Tap Jump to hop. Red cushions are about to sink!','Jump'],dragon:[2,'Grab the gold, and run from the dragon!','Run with the joystick. When you see red on the floor, get out of the way!','']};
+function mine(then){const t=TURN[G];if(!t||!S.turns||!games||(R.q||0)<t[0]){then();return}
+  const sec=Math.min(22,10+3*(R.f||0)),f=R.f||0,r0=R,g0=G,ok=()=>R===r0&&G===g0&&!lobbyOn;R.q=R.f=0;cur=null;
+  const own=G==='obby'||G==='course';if(own){const th=G==='course'?R.t:['Sky','Jungle','Candy','Space'][(S.stage-1)%4];games.open('dash',1,{theme:th})}$('dots').hidden=true;$('tCourse').hidden=$('tHigh').hidden=true;
+  const back=()=>{if(!ok())return;show3(false);if(G==='obby'){games.close();world.pause(false)}else if(G==='course')games.open('course',R.n,{list:R.l,theme:R.t,play:true,at:R.k});show3(true);hud();then()};
+  card(`<p class="kind">Your turn!</p><p class="sent">${words(t[1])}</p><p class="ask">${t[2]}</p><p class="ask">${f?'You got '+f+' right on the first try, so you get':'You get'} <b>${sec} seconds</b>.</p><div class="two" style="justify-content:flex-start"><button class="go" id="bMine" type="button">Go!</button><button class="mini" id="bSkip" type="button">Skip</button></div>`);say('Your turn! '+t[1]);
+  $('bSkip').onclick=()=>{hush();back()};
+  $('bMine').onclick=()=>{hush();tone(520,.12,'square',.05);tone(780,.2,'square',.05,.14);card(`<p class="kind">Go, go, go!</p><p class="ask">${t[2]}</p>`);$('tLeft').style.width='100%';$('tGot').textContent='0';$('turn').hidden=false;$('bAct').hidden=!t[3];$('bAct').textContent=t[3];document.querySelector('.stage').classList.add('mine');
+    games.play(sec,{tick(l,n){$('tLeft').style.width=l*100+'%';$('tGot').textContent=n},done(n){if(!ok())return;$('turn').hidden=$('bAct').hidden=true;document.querySelector('.stage').classList.remove('mine');$('nub').style.transform='';show3(true);sfx.clear();const g=Math.min(6,Math.ceil(n/(G==='boss'?3:4)));S.gems+=g;if(G==='boss')R.hits=(R.hits||0)+n;hud();if(own)$('dots').hidden=$('tCourse').hidden=$('tHigh').hidden=true;save();
+      card(`<p class="kind">${n?'Nice moves!':'Time is up!'}</p><p class="ask">${G==='boss'?'You hit '+esc(bname(R.b))+' '+n+(n===1?' time.':' times.'):'You grabbed '+n+(n===1?' coin.':' coins.')}${g?' +'+g+' gem'+(g===1?'':'s')+'!':' You will get more next time.'}</p><button class="go" id="bOn" type="button">Keep going</button>`);$('bOn').onclick=back}});show3(true);document.querySelector('.stage').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+$('bAct').addEventListener('pointerdown',e=>{e.preventDefault();games&&games.act()});$('bAct').addEventListener('click',e=>{if(!e.detail)games&&games.act()});
+function finish(){cur=null;let g=5,t='',m='',nx='Play again';S.plays[G]=(S.plays[G]||0)+1;
+  if(G==='lava'){g=6;t='You made it across!';m='You did not touch the floor.';nx='New room'}
+  if(G==='dragon'){const c=games.do('caught')||0;g=c?6:10;t='You got away!';m=c?'Cinder caught you '+(c===1?'one time':c+' times')+', and you still got away with the gold.':'Cinder never caught you!';nx='Run again'}
+  if(G==='boss'){const b=R.b,mega=bossNow()>=8;if(R.fresh){S.boss={n:S.boss.n+1,at:S.solved+15};g=mega?25:15;t=bname(b)+' is beaten!';m=b.bye;if(!S.owned.includes(b.hat)){S.owned.push(b.hat);S.hat=b.hat;m+=' You won the '+b.hatName+'!'}}else{t='You beat '+bname(b)+' again!';m=b.bye}nx='Rematch';setTimeout(()=>say(b.bye),1200)}
+  if(G==='myst'){const b=R.c,first=S.myst[MW()]!==week();g=first?20:4;if(first)S.myst={...S.myst,[MW()]:week(),n:S.myst.n+1};t='Case closed!';m=b.name.split(' ')[0]+' did it! '+(first?'You have solved '+plural(S.myst.n,'mystery').replace('mysterys','mysteries')+'. A new case opens next week.':'A new case opens next week.');nx='Solve it again'}
+  if(G==='escape'){g=10;S.rooms++;t='You escaped!';m='The '+(isMath()?'code':'password')+' was “'+R.word+'”. A new room is waiting.';nx='Next room'}
+  if(G==='course'){g=6;t='You reached the trophy!';m='You built it and you beat it.';nx='Back to building'}
+  if(G==='race'){const k=games.rank();g=[0,10,7,5,5][k];if(k===1)S.wins++;t=k===1?'You won the race!':'You came in '+['','','2nd','3rd','4th'][k]+'!';m=k===1?'First place!':'Right on the first try gives the biggest turbo.';nx='Race again'}
+  if(G==='pets'){t=R.pet?PT.petName(R.pet)+' hatched!':'What a hatch!';if(R.pet&&!S.pets.includes(R.pet))S.pets.push(R.pet);if(!S.pet&&R.pet){S.pet=R.pet;m='Your new buddy will follow you around.'}else m='Visit the Pet Park to meet your new pet.';nx='Next egg'}
+  if(G==='town'){const b=PT.BUILD.find(x=>x.id===R.build);S.town.done.push(R.build);S.town.now='';S.town.k=0;t=b.name+' is done!';m='Buildings in your town: '+S.town.done.length+' of 12.';nx='Build more';if(S.town.done.length>=12){S.town={n:S.town.n+1,done:[],now:'',k:0};g=25;t='Your town is finished!';m='A new place is ready for your next town.'}}
+  S.gems+=g;hud();dress();save();sfx.clear();games.end();$('card').innerHTML='<p class="kind">'+esc(t)+'</p><p class="ask">Play again, or pick another game.</p>';
+  const was=G;setTimeout(()=>{if(G!==was||lobbyOn||cur)return;$('clearT').textContent=t;$('clearM').textContent='+'+g+' gems. '+m;$('bNext').textContent=nx;bossCall();$('clear').hidden=false;$('bNext').focus({preventScroll:true})},still.matches?300:1900)}
+function bossCall(){const on=G!=='boss'&&awake();$('bBoss').hidden=!on;if(on)$('bBoss').textContent='Fight '+bname(bossOf(S.boss.n))+'!'}
+function taunt(){const b=R.b;$('card').innerHTML=`<p class="kind">${esc(b.name)}${R.mega?' is back, and bigger!':' wants to fight!'}</p><p class="ask">Right answers blast the boss. ${S.pet?'Three in a row and '+esc(nick(S.pet))+' strikes too.':'Your shield keeps you safe.'}</p><p class="sent">${words(b.say)}</p><button class="mini" id="bTaunt" type="button" style="margin-bottom:16px">${SPK} Read it to me</button><br><button class="go" id="bFight" type="button">Fight!</button>`;$('bTaunt').onclick=()=>say(b.say);$('bFight').onclick=()=>next()}
+const MODE={tale:story,park,silly,joke,myst,escape,house,garage,course(){R.play?next():builder()}};
+function park(){const k=S.pet,l=lvOf(k),x=S.petXp[k]||0,a=PT.NEED[l-1],b=PT.NEED[l],T=PT.TRICKS,n=nick(k);
+  $('card').innerHTML=`<p class="kind">${esc(PT.petName(k))}</p><p class="lvl"><b>Level ${l}</b> ${PT.petAge(l)}</p><u class="grow" role="img" aria-label="Level ${l} of 10"><i style="width:${l>9?100:Math.round((x-a)/(b-a)*100)}%"></i></u><p class="ask">${l>9?n+' knows every trick there is!':'Next trick: <b>'+T[l][1]+'</b>. Answer about '+Math.ceil((b-x)/2)+' more in any game to teach it.'}</p>
+  <p class="ask" style="margin-top:14px">Tell ${esc(n)} what to do:</p><div class="opts">${T.slice(0,l).map(([i,t])=>`<button class="opt" type="button" data-t="${i}">${t}</button>`).join('')}</div>
+  ${S.pets.length>1?`<p class="ask" style="margin-top:18px">Pick your buddy. Only your buddy learns while you play.</p><div class="buds">${S.pets.map(q=>`<button class="item${q===k?' on':''}" type="button" data-pet="${esc(q)}" aria-label="${esc(PT.petName(q))}, level ${lvOf(q)}"><img class="port" alt="" src="${petPic(q)}"><span class="price">Level ${lvOf(q)}</span></button>`).join('')}</div>`:''}`;
+  $('card').querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{say(e.textContent);games.trick(e.dataset.t)});
+  $('card').querySelectorAll('[data-pet]').forEach(e=>e.onclick=()=>{S.pet=e.dataset.pet;save();dress();enter('park')})}
+/* ---- create, solve and laugh ---- */
+const JD=()=>isMath()?'md':'d',MW=()=>isMath()?'mw':'w',JK=()=>isMath()?M.JOKES:X.JOKES;
+const card=h=>{$('card').innerHTML=h},each=(q,f)=>$('card').querySelectorAll(q).forEach(e=>e.onclick=()=>f(e)),dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),week=()=>Math.floor((dayNo()+3)/7);
+const here=g=>{const r=R;return()=>G===g&&R===r&&!lobbyOn};
+const hearBtn=(id,t)=>`<button class="mini" id="${id}" type="button" style="margin-bottom:14px">${SPK} ${t}</button>`;
+async function tell(list,ok,mark){for(let i=0;i<list.length;i++){if(!ok())return false;if(mark)mark(i);const p=spoken();await say(list[i]);await p}if(mark)mark(-1);return ok()}
+/* silly stories: pick five words, then hear the whole thing */
+function msilly(){R.up=null;games.do('act','rest');const done=new Set(S.mbook.map(b=>b.s));
+  card(`<p class="kind">Silly Problems</p><p class="ask">Pick one. You choose the funny parts, then solve it!</p><div class="opts col">${M.SILLY.map((t,i)=>`<button class="opt" type="button" data-i="${i}">${esc(t.t)}${done.has(i)?' <span class="tick">solved</span>':''}</button>`).join('')}</div>`);each('[data-i]',e=>mask(+e.dataset.i,[]))}
+function mask(s,p){const t=M.SILLY[s],b=t.b[p.length];if(!b){msolve(s,p);return}R.up=()=>p.length?mask(s,p.slice(0,-1)):msilly();
+  card(`<p class="kind">${esc(t.t)}</p><p class="ask">${p.length+1} of 3. <b>${esc(b[0])}</b></p><div class="opts col">${b[1].map((o,i)=>`<button class="opt" type="button" data-i="${i}">${esc(o)}</button>`).join('')}</div>`);
+  say(b[0]);each('[data-i]',e=>{const ok=here('silly');$('card').querySelectorAll('.opt').forEach(x=>x.disabled=true);e.classList.add('ok');say(e.textContent);tone(520+p.length*90,.12,'sine',.06);setTimeout(()=>{if(ok()&&e.isConnected)mask(s,p.concat(+e.dataset.i))},1300)})}
+function msolve(s,p){const t=M.SILLY[s],L=t.s.map((x,i)=>x.replace(/\{\d\}/,t.b[i][1][p[i]])),[q,...an]=t.q[tier()<4?0:tier()<8?1:2],ok=here('silly'),all=L.concat(q);let first=true;R.up=()=>mask(s,p.slice(0,-1));
+  card(`<p class="kind">${esc(t.t)}</p><p class="story tale">${all.map((x,i)=>`<span class="ln" data-l="${i}">${words(x)}</span>`).join(' ')}</p><button class="mini" id="bTell" type="button" style="margin-bottom:14px">${SPK} Read it to me</button><div class="opts">${shuf(an.map((a,i)=>[a,i])).map(([a,i])=>`<button class="opt" type="button" data-v="${i}">${a}</button>`).join('')}</div><p class="fb" id="jf"></p>`);
+  const read=async()=>{const b=$('bTell');if(!b||b.disabled)return;b.disabled=true;games.do('act','talk');await tell(all,()=>ok()&&$('bTell')===b&&!b.dataset.x,i=>{$('card').querySelectorAll('.ln').forEach((e,k)=>e.classList.toggle('now',k===i))});if(ok()&&$('bTell')===b){b.disabled=false;if(!b.dataset.x)games.do('act','rest')}};$('bTell').onclick=read;if(S.readq)read();
+  each('.opt',e=>{if(e.dataset.v!=='0'){first=false;e.disabled=true;games.do('act','boo');sfx.no();$('jf').className='fb hint';$('jf').textContent='Not that one. Read the last part again. What is the math?';return}
+    $('bTell').dataset.x=1;$('card').querySelectorAll('.opt').forEach(x=>x.disabled=true);e.classList.add('ok');const nw=!S.mbook.some(b=>b.s===s),g=(nw?6:2)+(first?1:0);S.mbook=S.mbook.filter(b=>b.s!==s).concat({s,p});S.gems+=g;S.plays.silly=(S.plays.silly||0)+1;S.solved++;const d=today();d.n++;const qd=quests();hud();save();say(M.say([an[0]]));sfx.clear();games.do('act','laugh');if(S.pet)games.trick(rnd(PT.TRICKS.slice(0,lvOf(S.pet)))[0]);
+    $('jf').className='fb good';$('jf').textContent='You solved it! +'+g+' gems.'+qd;$('jf').insertAdjacentHTML('afterend','<div class="two" style="margin-top:12px"><button class="mini" id="bMix" type="button">Change the words</button><button class="mini" id="bMore" type="button">Another problem</button></div>');$('bMix').onclick=()=>mask(s,[]);$('bMore').onclick=()=>msilly()})}
+function silly(){R.up=null;if(isMath()){msilly();return}games.do('act','rest');const done=new Set(S.book.map(b=>b.s));
+  card(`<p class="kind">Silly Stories</p><p class="ask">Pick a story. You choose the funny parts!</p><div class="opts col">${X.STORIES.map((t,i)=>`<button class="opt" type="button" data-i="${i}">${esc(t.t)}${done.has(i)?' <span class="tick">told</span>':''}</button>`).join('')}</div>${S.book.length?`<p class="ask" style="margin-top:18px">Your story book</p><div class="tiles col">${S.book.map((b,i)=>`<button class="tile" type="button" data-b="${i}">${esc(X.STORIES[b.s].t)}: ${esc(X.STORIES[b.s].b[0][1][b.p[0]])}</button>`).reverse().join('')}</div>`:''}`);
+  each('[data-i]',e=>ask5(+e.dataset.i,[]));each('[data-b]',e=>{const b=S.book[+e.dataset.b];reading(b.s,b.p,false)})}
+function ask5(s,p){const t=X.STORIES[s],b=t.b[p.length];if(!b){reading(s,p,true);return}R.up=()=>p.length?ask5(s,p.slice(0,-1)):silly();
+  card(`<p class="kind">${esc(t.t)}</p><p class="ask">${p.length+1} of 5. <b>${esc(b[0])}.</b> Read each one first.</p><div class="opts col">${b[1].map((o,i)=>`<button class="opt" type="button" data-i="${i}">${esc(o)}</button>`).join('')}</div>`);
+  say(b[0]);each('[data-i]',e=>{const ok=here('silly');$('card').querySelectorAll('.opt').forEach(x=>x.disabled=true);e.classList.add('ok');say(e.textContent);tone(520+p.length*90,.12,'sine',.06);setTimeout(()=>{if(ok()&&e.isConnected)ask5(s,p.concat(+e.dataset.i))},1300)})}
+function reading(s,p,fresh){const t=X.STORIES[s],fill=x=>x.replace(/\{(\d)\}/g,(_,i)=>t.b[i][1][p[i]]),L=t.s.map(fill),in1=here('silly'),ok=()=>in1()&&!!$('bTell')&&$('bTell').dataset.r===rid,rid=String(Math.random());R.up=()=>fresh?ask5(s,p.slice(0,-1)):silly();
+  const html=t.s.map((x,i)=>`<span class="ln" data-l="${i}">${x.split(/(\{\d\})/).map(q=>/^\{\d\}$/.test(q)?`<mark>${words(t.b[q[1]][1][p[q[1]]])}</mark>`:words(q)).join('')}</span>`).join(' ');
+  let g=0;if(fresh){const nw=!S.book.some(b=>b.s===s);S.book=S.book.filter(b=>b.s!==s||b.p.join()!==p.join()).concat({s,p}).slice(-20);g=nw?6:2;S.gems+=g;S.plays.silly=(S.plays.silly||0)+1;hud();save();sfx.buy()}
+  card(`<p class="kind">${esc(t.t)}</p><p class="ask">${fresh?'+'+g+' gems, and it is saved in your book. ':''}Try reading it yourself first. Then hear it!</p><p class="sent tale">${html}</p><button class="go" id="bTell" type="button">Read my story</button><div class="two" style="margin-top:12px"><button class="mini" id="bMix" type="button">Change the words</button><button class="mini" id="bMore" type="button">Another story</button></div>`);
+  $('bTell').dataset.r=rid;$('bTell').onclick=async()=>{$('bTell').disabled=true;games.do('act','talk');const done=await tell(L,ok,i=>{const c=$('card');c.querySelectorAll('.ln').forEach((e,k)=>e.classList.toggle('now',k===i))});if(!ok())return;games.do('act',done?'laugh':'rest');if(done){sfx.clear();if(S.pet)games.trick(PT.TRICKS[lvOf(S.pet)-1][0])}if($('bTell')){$('bTell').disabled=false;$('bTell').textContent='Hear it again'}};
+  $('bMix').onclick=()=>ask5(s,[]);$('bMore').onclick=()=>silly()}
+/* Story Adventure: a book where the reader picks the path. Progress is kept page by page. */
+const A=window.ADV,chOf=id=>{const c='abcdf'.indexOf(id[0]);return c<0?5:c+1},aSay=t=>t.replace(/[“”]/g,'').replace(/’/g,"'").replace(/\b[A-Z]{3,}\b/g,m=>m[0]+m.slice(1).toLowerCase()),aWords=t=>t.replace(/’/g,"'").split(' ').map(w=>`<span class="w" data-say="${esc(w.replace(/[^A-Za-z']/g,''))}">${esc(w.replace(/'/g,'’'))}</span>`).join(' ');
+const aLong=()=>S.adv.lv?S.adv.lv==='h':(()=>{const o=S.subj==='read'?S:S.alt;return o.set?as('read',()=>tier())>3:S.grade>3})();
+const HINTS={e1:'Be a good friend.',e2:'Find a fair plan.',e3:'Help someone who is cold.',e4:'Be very, very brave.',e5:'Bring something sweet.',e6:'Listen to a sad rock.'};
+function aScene(id){const p=A.P[id],o={s:p.s,w:p.w,x:p.x,last:p.last,met:id!=='a1',sad:id==='b1',wake:id==='c1w',key:/^(d5|f1|f2|f1y|e[1-6])$/.test(id)},k=JSON.stringify(o);if(R.sc===k&&games.on()){games.do('act',p.a||'');return}R.sc=k;games.open('tale',1,{...o,a:p.a})}
+function story(){R.up=null;R.h=[];cur=null;const a=S.adv;R.k=0;R.sc='';games.open('tale',1,{s:'room',w:['pip'],met:true});
+  card(`<p class="kind">${esc(A.title)}</p><p class="ask">A story in five chapters. You pick what happens, and it can end six ways.</p><button class="go" id="bRead" type="button" style="margin-bottom:18px">${a.at?'Keep reading chapter '+chOf(a.at):a.ends.length?'Start again':'Start the story'}</button>${a.ch?`<p class="ask">Chapters</p><div class="chs">${A.CH.map(([t],i)=>`<button class="tile" type="button" data-c="${i}" ${i<=a.ch&&(!i||a.snap[i])?'':'disabled'}><span>${i+1}. ${esc(t)}</span><em>${i<=a.ch&&(!i||a.snap[i])?'Read':'Not yet'}</em></button>`).join('')}</div><p class="ask">Endings you found: ${a.ends.length} of 6</p><ul class="ends">${Object.keys(A.ENDS).map(k=>a.ends.includes(k)?`<li><b>${esc(A.ENDS[k])}</b></li>`:`<li class="no">Not found yet. Clue: ${aWords(HINTS[k])}</li>`).join('')}</ul>`:''}`);
+  $('bRead').onclick=()=>{if(a.at)page(a.at);else{a.bag={};page('a1')}};each('[data-c]',e=>{const i=+e.dataset.c;a.bag=i?{...a.snap[i]}:{};page(A.CH[i][1])})}
+function page(id,note){const a=S.adv,p=A.P[id],ch=chOf(id),L=p[aLong()?'h':'e'],ok=here('tale'),me=R.pg={},on=()=>ok()&&R.pg===me;cur=null;a.at=id;
+  const C=(p.c||[]).filter(c=>!c[2]||!c[2].if||a.bag[c[2].if]);let g=0,end='';
+  if(p.last){const n=ch;a.snap[n]={...a.bag};if(a.ch<n){a.ch=n;g=8}}
+  if(p.end){const nw=!a.ends.includes(id);if(nw)a.ends.push(id);g=nw?15:3;a.at='';S.plays.tale=(S.plays.tale||0)+1;end=nw?'You found a new ending: ':'The end: '}
+  if(p.last||p.end)if(g){S.gems+=g;sfx.clear()}hud();save();aScene(id);early(L.map(aSay));
+  card(`<p class="kind">Chapter ${ch}: ${esc(A.CH[ch-1][0])}</p>${note?`<p class="fb good" style="margin:0 0 8px">${note}</p>`:''}<p class="story tale">${L.map((x,i)=>`<span class="ln" data-l="${i}">${aWords(x)}</span>`).join(' ')}</p><div class="two" style="justify-content:flex-start;margin-bottom:16px"><button class="mini" id="bTell" type="button">${SPK} Read it to me</button><button class="mini" id="bLv" type="button">${aLong()?'Shorter pages':'Longer pages'}</button></div>${p.end?`<p class="fb good">${end}<b>${esc(A.ENDS[id])}</b>. +${g} gems. You have found ${a.ends.length} of 6.</p><div class="two" style="margin-top:12px;justify-content:flex-start"><button class="go" id="bPath" type="button">Try a new path</button></div>`:p.last?`<p class="ask"><b>To be continued!</b>${g?' +'+g+' gems for finishing the chapter.':''}</p><button class="go" id="bNx" type="button">Next chapter</button>`:p.c?`<p class="ask">What will you do?</p><div class="opts col">${C.map((c,i)=>`<button class="opt" type="button" data-j="${i}">${esc(c[0])}</button>`).join('')}</div>`:'<button class="go" id="bNx" type="button">Next page</button>'}`);
+  if(!R.h.length||R.h[R.h.length-1].id!==id)R.h.push({id,bag:{...a.bag}});
+  R.up=()=>{R.h.pop();const b=R.h.pop();if(b){a.bag={...b.bag};page(b.id)}else enter('tale')};
+  const go=(to,n)=>{hush();if(p.q&&!p.last){R.to=to;R.note=n;R.up=()=>{const h=R.h.pop();if(h)a.bag={...h.bag};cur=null;page(id)};next();const k=$('card').querySelector('.kind');if(k)k.insertAdjacentHTML('beforebegin',`<p class="ask" style="margin:0 0 6px">${n?n+' ':''}Get this right to turn the page.</p>`)}else page(to,n)};
+  if($('bNx'))$('bNx').onclick=()=>go(p.last?A.CH[ch][1]:p.go);if($('bPath'))$('bPath').onclick=()=>enter('tale');
+  each('[data-j]',e=>{const c=C[+e.dataset.j],f=c[2]||{};if(f.bag){for(const k of['rope','lamp','cake'])delete a.bag[k];a.bag[f.bag]=1}if(f.flag)a.bag[f.flag]=1;if(f.lose)delete a.bag[f.lose];let n='';if(f.good){n='Good reading! You used the clue.';if(!a.got.includes(id)){a.got.push(id);S.gems+=2;n+=' +2 gems.'}sfx.ok()}go(c[1],n)});
+  $('bLv').onclick=()=>{hush();a.lv=aLong()?'e':'h';R.h.pop();page(id)};
+  $('bTell').onclick=async()=>{const b=$('bTell');b.disabled=true;const O=[...$('card').querySelectorAll('[data-j]')],all=L.map(aSay).concat(O.map(x=>aSay(x.textContent))),sp=[...$('card').querySelectorAll('.ln')].concat(O);await tell(all,on,i=>sp.forEach((x,k)=>x.classList.toggle('now',k===i)));if(on()&&$('bTell')===b)b.disabled=false}}
+
+/* one new joke each day */
+const rim=()=>{tone(180,.09,'triangle',.25);tone(140,.09,'triangle',.25,.14);tone(4200,.35,'square',.03,.3)};
+function joke(){jokeAt(dayNo()%JK().length,S.joke[JD()]!==dayKey())}
+function jokeAt(i,today1){const[q,a]=JK()[i],ok=here('joke'),o=shuf([a].concat(shuf(JK().filter((_,k)=>k!==i)).slice(0,2).map(x=>x[1])));games.do('act','rest');
+  card(`<p class="kind">${i===dayNo()%JK().length?'Joke of the Day':'Another joke'}</p><p class="sent">${words(q)}</p>${hearBtn('bQ','Read it to me')}<p class="ask">Which punchline fits?</p><div class="opts col">${o.map(x=>`<button class="opt" type="button">${esc(x)}</button>`).join('')}</div><p class="fb" id="jf"></p>`);
+  $('bQ').onclick=()=>say(q);each('.opt',async e=>{if(e.textContent!==a){e.disabled=true;e.classList.add('no');games.do('act','boo');sfx.no();$('jf').className='fb hint';$('jf').textContent='The crowd is quiet. That one belongs to a different joke.';return}
+    $('card').querySelectorAll('.opt').forEach(x=>x.disabled=true);e.classList.add('ok');let g='';if(today1){S.joke={...S.joke,[JD()]:dayKey(),n:S.joke.n+1};S.gems+=3;g=' +3 gems.';hud();save()}games.do('act','talk');await tell([a],ok);if(!ok())return;rim();games.do('act','laugh');if(S.pet)games.trick(rnd(PT.TRICKS.slice(0,lvOf(S.pet)))[0]);
+    $('jf').className='fb good';$('jf').textContent='Ba dum tss!'+g+' Now tell it to someone!';$('jf').insertAdjacentHTML('afterend','<div class="two" style="margin-top:12px"><button class="mini" id="bAgain" type="button">Hear it again</button><button class="mini" id="bJ" type="button">Another joke</button></div>');
+    $('bAgain').onclick=async()=>{games.do('act','talk');if(await tell([q,a],ok)){rim();games.do('act','laugh')}};$('bJ').onclick=()=>{let k;do k=Math.random()*JK().length|0;while(k===i);jokeAt(k,false)}})}
+/* a case is built from the week's number, so everyone gets the same one */
+function caseOf(w){let q=(w*7919+13)%2147483647;const r=()=>(q=q*48271%2147483647)/2147483647,pk=a=>a[r()*a.length|0],mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  for(let tries=0;tries<400;tries++){const sus=mix(PT.SUSPECTS).map(c=>({char:c.id,name:c.name,shirt:pk(['red','blue','green','yellow']),hat:pk(['none','none','cap','crown','top']),pet:pk(['none','none','pup','cat','frog'])})),who=r()*6|0,c=sus[who];
+    const F={hat:s=>s.hat!=='none',nohat:s=>s.hat==='none',pet:s=>s.pet!=='none',nopet:s=>s.pet==='none'};for(const k of['red','blue','green','yellow'])F[k]=s=>s.shirt===k;for(const k of['cap','crown','top'])F[k]=s=>s.hat===k;for(const k of['pup','cat','frog'])F[k]=s=>s.pet===k;
+    let left=sus,cl=[];for(const k of mix(Object.keys(F).filter(k=>F[k](c)))){const n=left.filter(F[k]);if(n.length<left.length&&(n.length>1||cl.length>1)){cl.push({k,out:left.filter(s=>!F[k](s)).map(s=>sus.indexOf(s))});left=n}if(left.length===1)break}
+    if(left.length===1&&cl.length>=3&&cl.length<=4)return{...X.CASES[w%X.CASES.length],sus,who,name:c.name,clues:cl}}}
+function mathCase(w){let q=(w*6151+101)%2147483647;const r=()=>(q=q*48271%2147483647)/2147483647,pk=a=>a[r()*a.length|0],z=M.crime(r,tier()<4?0:tier()<8?1:2),P=PT.SUSPECTS.slice();for(let i=5;i>0;i--){const j=r()*(i+1)|0;[P[i],P[j]]=[P[j],P[i]]}
+  const sus=P.map((c,i)=>({char:c.id,name:c.name+' '+z.ns[i],shirt:pk(['red','blue','green','yellow']),hat:pk(['none','none','cap','crown']),pet:pk(['none','none','pup','cat','frog'])}));return{...X.CASES[(w+5)%X.CASES.length],sus,who:z.who,name:sus[z.who].name,clues:z.clues}}
+function myst(){const c=R.c;R.out=new Set();card(`<p class="kind">${esc(c.t)}</p><p class="sent">${words(c.s)}</p>${hearBtn('bQ','Read it to me')}<p class="ask">${isMath()?'Six people were there, each with a number.':'Six people were there.'} Answer questions to earn ${c.clues.length} clues. Each clue rules someone out.</p><button class="go" id="bGoo" type="button">Start the case</button>`);$('bQ').onclick=()=>say(c.s);$('bGoo').onclick=()=>next()}
+function clue(){cur=null;const c=R.c,i=R.k/2-1,q=c.clues[i],t=q.t||X.CLUES[q.k][tier()<5?0:1],ts=q.s?M.say(q.s):t,ok=here('myst');
+  const draw=msg=>{const left=q.out.filter(x=>!R.out.has(x));if(!left.length){card(`<p class="kind">Clue ${i+1} of ${c.clues.length}</p><p class="sent">${words(t)}</p><p class="fb good">${i+1<c.clues.length?'Good thinking! '+(6-R.out.size)+' people are left.':'Only one person is left. It was '+esc(c.name)+'!'}</p>`);sfx.ok();setTimeout(()=>{if(!ok())return;if(i+1<c.clues.length)next();else confess()},1900);return}
+    card(`<p class="kind">Clue ${i+1} of ${c.clues.length}</p><p class="sent">${words(t)}</p>${hearBtn('bQ','Read it to me')}<p class="ask">Look at the ${isMath()?'numbers':'people'}. Who does <b>not</b> fit this clue? Tap ${left.length===1?'the last one':'all '+left.length}.</p><div class="opts">${c.sus.map((s,k)=>R.out.has(k)?'':`<button class="opt" type="button" data-k="${k}">${esc(s.name)}</button>`).join('')}</div><p class="fb ${msg?'hint':''}">${msg||''}</p>`);$('bQ').onclick=()=>say(ts);each('[data-k]',e=>R.tap(+e.dataset.k))};
+  R.tap=k=>{if(!ok()||R.out.has(k)||!q.out.some(x=>!R.out.has(x)))return;if(q.out.includes(k)){R.out.add(k);games.do('clear',k);tone(620,.12,'sine',.1);draw()}else{games.do('huh',k);sfx.no();draw(esc(c.sus[k].name.split(' ')[0])+' does fit the clue. Look again.')}};
+  draw();if(i===0||tier()<5||isMath())say(ts)}
+function confess(){const c=R.c,ok=here('myst');R.tap=null;games.do('catch',c.who);sfx.clear();card(`<p class="kind">${esc(c.name.split(' ')[0])} confesses!</p><p class="sent">${words(c.c)}</p>`);tell([c.c],ok).then(()=>{if(ok())finish()})}
+/* escape room: each search earns a letter */
+function escape(){card(`<p class="kind">${esc(X.ROOMS[R.room].t)}</p><p class="ask">The door is locked! ${isMath()?'Each hiding spot has a number for the code.':'Each hiding spot has a letter of the password.'} Where will you look?</p><div class="opts col">${X.ROOMS[R.room].spots.slice(0,R.n).map((t,i)=>R.got[i]?'':`<button class="opt" type="button" data-i="${i}">${esc(t)}</button>`).join('')}</div>${letters()}`);
+  R.tap=i=>{if(R.got[i]||cur)return;R.at=i;R.tap=null;const lk=R.lk=Math.random();say(X.ROOMS[R.room].spots[i]);games.do('look',i);const ok=here('escape');$('card').querySelectorAll('.opt').forEach(b=>b.disabled=true);setTimeout(()=>{if(ok()&&R.lk===lk)next()},1500)};each('[data-i]',e=>R.tap(+e.dataset.i))}
+const letters=()=>{const l=R.got.filter(Boolean).join('');return l?`<p class="ask" style="margin-top:14px">${isMath()?'Numbers':'Letters'} found:</p><div class="slots">${l.split('').map(c=>`<span class="slot full">${c}</span>`).join('')}</div>`:''};
+function foundLetter(){cur=null;if(!R.mix){const l=R.word.split('');let m;do m=shuf(l);while(m.join('')===R.word);R.mix=m}const i=R.at,k=R.got.filter(Boolean).length;R.got[i]=k===R.n-1?R.mix.slice(k).join(''):R.mix[k];
+  if(R.k<R.n){games.do('back');escape();return}
+  games.do('back');const ok=here('escape'),W=R.word;let b=0;card(`<p class="kind">Crack the ${isMath()?'code':'password'}</p><p class="ask">You have every ${isMath()?'number':'letter'}. Use the clue and tap them in order.</p><p class="sent">${words(R.clue)}</p>${hearBtn('bQ','Read it to me')}<div class="slots">${W.split('').map((_,i)=>`<span class="slot" id="s${i}"></span>`).join('')}</div><div class="tiles">${R.mix.map(c=>`<button class="tile" type="button">${c}</button>`).join('')}</div><p class="fb" id="jf"></p>`);
+  $('bQ').onclick=()=>say(R.clue);each('.tile',e=>{if(!ok()||b>=W.length||e.classList.contains('used'))return;if(e.textContent!==W[b]){sfx.no();games.wrong(-1);$('jf').className='fb hint';$('jf').textContent=b?'“'+W.slice(0,b)+'” is right so far. What comes next?':isMath()?'Not that number first. What does the clue say?':'Not that letter first. What is the clue about?';return}
+    $('s'+b).textContent=W[b];$('s'+b).classList.add('full');e.classList.add('used');tone(520+b*80,.1,'sine',.08);b++;if(b===W.length){$('jf').className='fb good';$('jf').textContent='Click! The door is open!';say(isMath()?M.say(W.split('')):W);games.do('solved');setTimeout(()=>{if(ok())finish()},W.length*180+2300)}})}
+/* course builder: up to 3 courses of 4 to 10 pieces */
+function builder(){const L=R.l,n=L.length,keepC=()=>{const a=[0,1,2].map(i=>S.courses[i]||{t:X.THEMES[i],l:[]});a[R.slot]={t:R.t,l:R.l.slice()};S.courses=a;save()};
+  card(`<p class="kind">Build your course</p><div class="tabs" role="group" aria-label="Course">${[0,1,2].map(i=>`<button class="mini${i===R.slot?' on':''}" type="button" data-s="${i}">Course ${i+1}</button>`).join('')}</div><p class="ask">${n<4?'Add at least '+(4-n)+' more.':n<10?'Add up to '+(10-n)+' more, or play it.':'Your course is full. Time to play!'}</p><div class="opts">${X.PIECES.map(([k,t])=>`<button class="opt sm" type="button" data-p="${k}" ${n>9?'disabled':''}>${t}</button>`).join('')}</div>
+  <p class="ask" style="margin-top:14px">World</p><div class="tabs">${X.THEMES.map(t=>`<button class="mini${t===R.t?' on':''}" type="button" data-t="${t}">${t}</button>`).join('')}</div><div class="two" style="margin-top:16px;justify-content:flex-start"><button class="go" id="bTry" type="button" ${n<4?'disabled':''}>Play it</button><button class="mini" id="bUndo" type="button" ${n||R.old?'':'disabled'}>Undo</button><button class="mini" id="bWipe" type="button" ${n?'':'disabled'}>Start over</button></div>`);
+  each('[data-p]',e=>{R.old=null;L.push(e.dataset.p);say(e.textContent);tone(400+n*50,.1,'sine',.08);keepC();games.do('set',L);tag();builder()});each('[data-t]',e=>{R.t=e.dataset.t;say(R.t);keepC();enter('course',{slot:R.slot})});each('[data-s]',e=>enter('course',{slot:+e.dataset.s}));
+  $('bUndo').onclick=()=>{if(n)L.pop();else{R.l=R.old;R.old=null}keepC();games.do('set',R.l);builder()};$('bWipe').onclick=()=>{R.old=L.slice();R.l=[];keepC();games.do('set',R.l);builder()};$('bTry').onclick=()=>enter('course',{slot:R.slot,play:true})}
+/* my house: starter things are free, the rest cost gems */
+function house(){const[k,name,L]=X.HOUSE[R.tab],on=S.house[k]||0;card(`<p class="kind">Decorate your room</p><div class="tabs">${X.HOUSE.map((h,i)=>`<button class="mini${i===R.tab?' on':''}" type="button" data-s="${i}">${h[1]}</button>`).join('')}</div><div class="opts" style="margin-top:14px">${L.map(([t,g],i)=>{const own=!g||S.hown.includes(k+i);return`<button class="opt sm${i===on?' ok':''}" type="button" data-i="${i}" ${own||S.gems>=g?'':'disabled'}>${t}<span class="price">${i===on?'In your room':own?'Yours':GEM+g}</span></button>`}).join('')}</div><div class="two" style="margin-top:14px;justify-content:flex-start"><button class="mini" id="bUn" type="button" ${(R.un||[]).length?'':'disabled'}>Undo</button></div>`);
+  $('bUn').onclick=()=>{const u=R.un.pop();S.house[u.k]=u.was;if(u.paid){S.gems+=u.paid;S.hown=S.hown.filter(x=>x!==u.id)}R.tab=u.tab;hud();save();games.do('set',u.k,u.was);house()};each('[data-s]',e=>{R.tab=+e.dataset.s;say(e.textContent);house()});each('[data-i]',e=>{const i=+e.dataset.i,g=L[i][1];say(L[i][0]);if(i===on)return;const buy=g&&!S.hown.includes(k+i);if(buy&&S.gems<g)return;(R.un=R.un||[]).push({k,was:on,tab:R.tab,id:k+i,paid:buy?g:0});if(buy){S.gems-=g;S.hown.push(k+i);sfx.buy()}S.house[k]=i;hud();save();games.do('set',k,i);house()})}
+function garage(){const[k,name,L]=X.KART[R.tab];card(`<p class="kind">Paint your kart</p><div class="tabs">${X.KART.map((h,i)=>`<button class="mini${i===R.tab?' on':''}" type="button" data-s="${i}">${h[1]}</button>`).join('')}</div><div class="opts" style="margin-top:14px">${L.map(t=>`<button class="opt sm${S.kart[k]===t?' ok':''}" type="button" data-v="${t}">${t}</button>`).join('')}</div><div class="two" style="margin-top:14px;justify-content:flex-start"><button class="mini" id="bUn" type="button" ${(R.un||[]).length?'':'disabled'}>Undo</button><button class="go" id="bRace" type="button">Race it</button></div>`);
+  $('bUn').onclick=()=>{const u=R.un.pop();S.kart[u.k]=u.was;R.tab=u.tab;save();games.do('set',S.kart);garage()};
+  each('[data-s]',e=>{R.tab=+e.dataset.s;say(e.textContent);garage()});each('[data-v]',e=>{if(S.kart[k]===e.dataset.v)return;(R.un=R.un||[]).push({k,was:S.kart[k],tab:R.tab});S.kart[k]=e.dataset.v;say(e.dataset.v);save();games.do('set',S.kart);garage()});$('bRace').onclick=()=>enter('race',{from:'garage'})}
+function show3(b){if(!b){$('turn').hidden=$('bAct').hidden=true;document.querySelector('.stage').classList.remove('mine')}const mv=games&&b&&games.moves();$('joy').hidden=!mv;document.querySelector('.stage').classList.toggle('moves',!!mv)}
+function enter(g,arg){
+  if(gone3){nap();return}
+  if(eng==='load'){waitFor(()=>enter(g,arg));return}
+  if(g==='park'){if(!S.pets.length)g='pets';else if(!S.pet){S.pet=S.pets[0];dress()}}
+  G=g;R={k:0,n:8,from:arg&&arg.from};lobbyOn=false;cur=null;$('lobby').hidden=true;document.querySelector('main').hidden=false;$('clear').hidden=true;$('bNext').textContent='Next stage';
+  const d=today();if(!FREE.includes(g)&&!d.g.includes(g))d.g.push(g);const q=quests();if(q)sfx.buy();
+  if(world)world.size();scrollTo({top:0});
+  if(g==='obby'){if(games)games.close();if(world)world.pause(false);show3(false);if(S.step>=N())nextStage();rebuild();save();next();return}
+  if(world)world.clear();
+  const o={},lv={};S.pets.forEach(p=>lv[p]=lvOf(p));o.lv=lv;
+  if(g==='boss'){const n=bossNow(),b=bossOf(n);R.b=b;R.n=b.n+(n>=8?3:0);R.mega=n>=8;R.fresh=awake();o.id=b.id;o.mega=R.mega}
+  if(g==='park'){o.pets=S.pets;R.n=1}
+  if(g==='race')o.kart=S.kart;if(g==='garage'){o.d=S.kart;R.tab=0}if(g==='house'){o.d=S.house;R.tab=0}
+  if(g==='silly')o.name=isMath()?'Silly Problems':'Silly Stories';if(g==='joke')o.name='Joke of the Day';if(g==='lava'){o.from=(S.plays.lava||0)*3%8;o.pal=rnd(WC.CHARS.filter(c=>c.id!==S.char)).id}
+  if(g==='myst'){R.c=isMath()?mathCase(week()):caseOf(week());o.sus=R.c.sus;R.n=R.c.clues.length*2}
+  if(g==='escape'){const t=(isMath()?M.CODES:X.CODES)[tier()<4?0:tier()<8?1:2],[w,c]=t[(S.rooms*7+3)%t.length],room=S.rooms%4;R.word=w;R.clue=c;R.room=room;R.n=Math.min(5,w.length);R.got=[];Object.assign(o,{word:w,theme:room,spots:R.n,name:X.ROOMS[room].t})}
+  if(g==='course'){R.slot=arg&&arg.slot||0;const q=S.courses[R.slot]||{t:X.THEMES[R.slot%4],l:[]};R.l=q.l.slice();R.t=q.t;R.play=!!(arg&&arg.play);R.n=R.play?R.l.length:1;Object.assign(o,{list:R.l,theme:R.t,play:R.play})}
+  if(g==='pets'){R.n=5;const all=PT.PETS.map(p=>p.id),left=all.filter(p=>!S.pets.includes(p)),gold=all.map(p=>p+'*').filter(p=>!S.pets.includes(p));R.pet=rnd(left.length?left:gold.length?gold:all);Object.assign(o,{pets:S.pets,count:S.pets.length,gold:!left.length,next:R.pet})}
+  if(g==='town'){const b=PT.BUILD.find(x=>x.id===S.town.now);R.n=b?b.n:1;R.k=b?Math.min(S.town.k,b.n-1):0;R.build=b&&b.id;Object.assign(o,{town:S.town.n,done:S.town.done,now:R.build||'',k:R.k})}
+  show3(false);if(g!=='tale')games.open(g==='silly'||g==='joke'?'theater':g,R.n,o);show3(true);hud();save();
+  if(g==='boss')taunt();else if(RUN[g])runCard(g);else if(MODE[g])MODE[g]();else if(g==='town'&&!R.build)blueprint();else next()}
+function blueprint(){const l=PT.BUILD.filter(b=>!S.town.done.includes(b.id)).slice(0,3);$('dots').innerHTML='';$('card').innerHTML='<p class="kind">What will you build?</p><p class="ask">Every right answer adds another piece.</p><div class="opts col">'+l.map(b=>`<button class="opt" type="button" data-b="${b.id}">${b.name}</button>`).join('')+'</div>';
+  $('card').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{S.town.now=b.dataset.b;S.town.k=0;save();enter('town')})}
+function lobby(){
+  if(pend)take();if(!(S.set&&S.age&&S.grade>=0)){G='obby';lobbyOn=false;show3(false);if(games)games.close();if(world)world.pause(false);$('lobby').hidden=true;document.querySelector('main').hidden=false;$('clear').hidden=true;setup();hud();return}
+  lobbyOn=true;cur=null;show3(false);if(games)games.close();if(world){world.pause(true);world.clear()}document.querySelector('main').hidden=true;$('lobby').hidden=false;hud();
+  $('lSub').textContent=S.solved?'You have answered '+S.solved+' questions so far.':isMath()?'Every game makes you stronger at math.':'Every game makes you a stronger reader.';$('lSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sub===S.subj));
+  $('lMe').hidden=!world;if(world)$('lMe').src=portrait(S.char,S.shirt,S.hat,1);
+  $('quests').innerHTML=QUEST.map(([k,n,name,g])=>{const v=Math.min(n,qv(k)),dn=today().got.includes(k);return`<div class="quest"><div>${name}<span>${dn?'Done':GEM+g}</span></div><u role="img" aria-label="${v} of ${n}"><i style="width:${dn?100:v/n*100}%"></i></u></div>`}).join('');
+  const wake=PT?(awake()?bossOf(S.boss.n).name+' is awake!':'Next boss wakes in '+(S.boss.at-S.solved)):'';
+  const jn=S.joke[JD()]!==dayKey(),mn=S.myst[MW()]!==week(),bk=isMath()?S.mbook:S.book;
+  const st={tale:S.adv.at?'Chapter '+chOf(S.adv.at)+': keep reading':S.adv.ends.length?S.adv.ends.length+' of 6 endings found':'New story!',escape:S.rooms?S.rooms+' escaped':'New',myst:mn?'New case!':'Case closed. New one next week',silly:bk.length?isMath()?plural(bk.length,'problem')+' made':plural(bk.length,'story').replace('storys','stories')+' in your book':'New',joke:jn?'New joke!':'Told today',course:S.courses.filter(c=>c&&c.l.length>3).length+' of 3 built',house:S.hown.length?plural(S.hown.length,'thing')+' bought':'Free starter room',garage:S.kart.c+(S.kart.p==='Plain'?'':', '+S.kart.p.toLowerCase()),boss:wake,park:S.pet&&PT?nick(S.pet)+' is level '+lvOf(S.pet):'Hatch a pet first',obby:'Stage '+S.stage,lava:S.plays.lava?plural(S.plays.lava,'room')+' crossed':'New',dragon:S.plays.dragon?plural(S.plays.dragon,'escape'):'New',race:S.wins?S.wins+(S.wins===1?' win':' wins'):S.plays.race?'No wins yet':'New',pets:S.pets.length+' of 24 pets',town:S.town.done.length+' of 12 built'};
+  $('gGames').innerHTML=GROUPS.map((h,q)=>'<h3>'+h+'</h3>'+GAME.filter(x=>x[3]===q).map(([id,n,t])=>{const mn2=isMath()&&MNAME[id];if(mn2){n=mn2[0]||n;t=mn2[1]||t}return`<button class="gm${id==='tale'&&!S.adv.ch||id==='boss'&&awake()||id==='myst'&&mn||id==='joke'&&jn?' hot':''}" type="button" data-g="${id}" ${eng!=='none'||id==='obby'?'':'disabled'}><img alt="" loading="lazy" decoding="async" src="pic/${id}.webp"><div><b>${n}</b><span>${eng!=='none'||id==='obby'?t:'Needs 3D graphics, which this device does not have'}</span><em>${st[id]}</em></div></button>`}).join('')).join('')}
+$('lSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.sub!==S.subj){setSubj(b.dataset.sub);if(S.set)save();lobby()}});
+$('gGames').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b&&!b.disabled)enter(b.dataset.g)});
+/* Back undoes the last choice. When there is nothing to undo it leaves the game, and asks first if a round would be lost. */
+function hush(){++sayId;au.pause();if('speechSynthesis' in window)speechSynthesis.cancel()}
+function leave(to){const go=()=>{hush();to?to():lobby();scrollTo({top:0})};if(!['obby','town','tale'].includes(G)&&R.k>0&&(R.k<R.n||G==='myst'||G==='escape')&&$('clear').hidden){R.go=go;$('dLeave').showModal();$('bStay').focus();return}go()}
+$('bStay').onclick=()=>$('dLeave').close();$('bGone').onclick=()=>{$('dLeave').close();if(R.go)R.go()};
+function goBack(){
+  if($('sFeel')){hush();if(S.alt.set){setSubj(other(S.subj));lobby()}else{$('start').hidden=false;$('card').innerHTML=HOWTO;hud();hello()}return}
+  if(cur&&cur.done&&(G==='tale'||G==='escape'||G==='town'||G==='myst'))return;
+  if(G==='tale'&&R.up){hush();R.up();return}
+  if(G==='silly'&&R.up){hush();games.do('act','rest');R.up();return}
+  if(G==='escape'&&R.at>=0&&!R.got[R.at]){hush();cur=null;R.at=-1;R.lk=0;games.do('back');escape();return}
+  if(G==='town'&&R.build&&!R.k){hush();S.town.now='';S.town.k=0;save();enter('town');return}
+  if(G==='myst'&&cur&&!R.k){hush();cur=null;myst();return}
+  if(G==='course'&&R.play){hush();enter('course',{slot:R.slot});return}
+  leave(R.from?()=>enter(R.from):null)}
+const HOWTO=$('card').innerHTML;$('bBack').addEventListener('click',goBack);
+$('bHome').addEventListener('click',()=>leave());$('bLobby').addEventListener('click',lobby);$('bBoss').addEventListener('click',()=>enter('boss'));
+{const j=$('joy'),mv=e=>{const b=j.getBoundingClientRect();let x=(e.clientX-b.left)/b.width*2-1,y=(e.clientY-b.top)/b.height*2-1;const l=Math.max(1,Math.hypot(x,y));x/=l;y/=l;$('nub').style.transform=`translate(${x*34}px,${y*34}px)`;games.stick({x,y})},up=()=>{$('nub').style.transform='';games&&games.stick(null)};
+  j.addEventListener('pointerdown',e=>{j.setPointerCapture(e.pointerId);mv(e);e.preventDefault()});j.addEventListener('pointermove',e=>{if(j.hasPointerCapture(e.pointerId))mv(e)});j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
+function clearStage(){S.plays.obby=(S.plays.obby||0)+1;S.gems+=5;S.step=N();cur=null;hud();save();sfx.clear();if(world)world.cheer();
+  for(let i=0;i<80;i++)parts.push({x:PX(N()),y:PY(N())-60,vx:(Math.random()-.5)*7,vy:-Math.random()*8-2,c:rnd(['#ffc21a','#ef4444','#22c55e','#3b82f6','#ec4899']),l:90});
+  $('card').innerHTML='<p class="kind">You made it to the top!</p><p class="ask">Tap Next stage when you are ready. You can also visit the Shop to spend your gems.</p>';
+  setTimeout(()=>{if(S.step<N()||!obby()||lobbyOn)return;$('bNext').textContent='Next stage';bossCall();$('clearT').textContent='Stage '+S.stage+' cleared!';$('clearM').textContent='+5 bonus gems. Next course: '+(WC?WC.courseOf(S.stage+1).name:'Stage '+(S.stage+1))+'.';$('clear').hidden=false;$('bNext').focus({preventScroll:true})},world&&!still.matches?1500:200)}
+function nextStage(){S.stage++;S.step=0}
+function rebuild(){if(!obby()||lobbyOn||idle()){hud();return}anim=null;camX=0;parts=[];if(world){world.calm();world.build(S.stage,N(),S.step)}hud()}
+let palOn=null,palM=null;
+function dress(){if(!world)return;const l={char:S.char,shirt:(SHIRTS.find(x=>x.id===S.shirt)||SHIRTS[0]).c,hat:S.hat,pet:S.pet,petLv:lvOf(S.pet)};if(games)games.skin(l);const pk=S.pet+l.petLv;if(PT&&palOn!==pk){palOn=pk;palM=S.pet?PT.petMesh(S.pet,l.petLv):null;world.buddy(palM?{m:palM,live:PT.live}:null)}world.skin({char:S.char,shirt:(SHIRTS.find(x=>x.id===S.shirt)||SHIRTS[0]).c,hat:S.hat})}
+$('bNext').addEventListener('click',()=>{if(!obby()){enter(G,G==='course'?{slot:R.slot}:undefined);return}nextStage();$('clear').hidden=true;rebuild();save();next()});
+
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function poly(c,pts){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);c.fill()}
+
+function block(x,y,s,last){
+  const w=(last?110:86)*s,h=44*s,d=12*s,l=x-w/2;
+  cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.ellipse(x+d,y+h+28*s,w*.45,6*s,0,0,7);cx.fill();
+  cx.fillStyle=last?'#9be7ff':'#7ee06a';poly(cx,[[l,y],[l+d,y-d],[l+w+d,y-d],[l+w,y]]);
+  cx.fillStyle='#6a3b1c';poly(cx,[[l+w,y],[l+w+d,y-d],[l+w+d,y+h-d],[l+w,y+h]]);
+  cx.fillStyle='#9a5a2b';cx.fillRect(l,y,w,h);
+  cx.fillStyle='rgba(0,0,0,.1)';for(let k=0;k<3;k++)cx.fillRect(l+(8+k*27)*s,y+(22+(k%2)*10)*s,10*s,6*s);
+  cx.fillStyle=last?'#38bdf8':'#4cb944';cx.fillRect(l,y,w,12*s);
+  for(let k=0;k<w-10;k+=18*s)cx.fillRect(l+k+4*s,y+12*s,8*s,(5+(k/s%3)*2)*s);
+  cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(l,y,w,2*s);
+}
+function gem(x,y,s,t){const b=Math.sin(t/300)*5*s;y+=b;
+  cx.fillStyle='#ffb300';poly(cx,[[x,y-14*s],[x+12*s,y-3*s],[x,y+14*s],[x-12*s,y-3*s]]);
+  cx.fillStyle='#ffe27a';poly(cx,[[x,y-14*s],[x+6*s,y-3*s],[x-6*s,y-3*s]]);
+  cx.fillStyle='rgba(255,255,255,.7)';cx.fillRect(x-3*s,y-9*s,2*s,4*s)}
+function flag(x,y,s){cx.fillStyle='#e5e7eb';cx.fillRect(x+30*s,y-96*s,5*s,96*s);
+  for(let r=0;r<4;r++)for(let q=0;q<6;q++){cx.fillStyle=(r+q)%2?'#111827':'#fff';cx.fillRect(x+35*s+q*8*s,y-96*s+r*8*s,8*s,8*s)}}
+
+function hero(c,x,y,s,shirt,hat,rot){
+  c.save();c.translate(x,y);c.rotate(rot||0);c.scale(s,s);
+  c.fillStyle='#2f3e63';c.fillRect(-11,-26,10,26);c.fillRect(1,-26,10,26);
+  c.fillStyle='rgba(0,0,0,.18)';c.fillRect(1,-26,10,26);
+  c.fillStyle=shirt;c.fillRect(-13,-53,26,28);
+  c.fillStyle='#f2b877';c.fillRect(-21,-50,8,24);c.fillRect(13,-50,8,24);
+  c.fillStyle=shirt;c.fillRect(-21,-53,8,10);c.fillRect(13,-53,8,10);
+  c.fillStyle='rgba(255,255,255,.18)';c.fillRect(-13,-53,26,4);
+  c.fillStyle='#f2b877';rr(c,-12,-77,24,23,5);
+  c.fillStyle='rgba(0,0,0,.1)';c.fillRect(4,-77,8,23);
+  c.fillStyle='#1b1b1b';c.fillRect(-7,-70,4,5);c.fillRect(3,-70,4,5);
+  c.strokeStyle='#1b1b1b';c.lineWidth=2;c.beginPath();c.arc(0,-64,5,.2,Math.PI-.2);c.stroke();
+  if(hat==='cap'){c.fillStyle='#ef4444';rr(c,-13,-84,26,10,4);c.fillRect(6,-77,16,4);c.fillStyle='#fff';c.fillRect(-2,-84,4,3)}
+  if(hat==='top'){c.fillStyle='#111827';c.fillRect(-17,-80,34,4);c.fillRect(-11,-102,22,23);c.fillStyle='#dc2626';c.fillRect(-11,-85,22,4)}
+  if(hat==='crown'){c.fillStyle='#facc15';poly(c,[[-13,-76],[-13,-92],[-7,-84],[0,-95],[7,-84],[13,-92],[13,-76]]);c.fillStyle='#ef4444';c.fillRect(-2,-82,4,4)}
+  if(hat==='viking'){c.fillStyle='#f5f5f4';poly(c,[[-12,-80],[-24,-96],[-19,-80]]);poly(c,[[12,-80],[24,-96],[19,-80]]);c.fillStyle='#9ca3af';c.beginPath();c.arc(0,-77,13,Math.PI,0);c.fill();c.fillStyle='#78716c';c.fillRect(-13,-79,26,4)}
+  if(hat==='wizard'){c.fillStyle='#6d28d9';poly(c,[[-16,-77],[16,-77],[4,-112]]);c.fillStyle='#facc15';c.fillRect(-2,-96,4,4);c.fillRect(-6,-86,3,3)}
+  c.restore();
+}
+
+function frame(t){
+  if(W&&H){
+    const dark=isDark(),s=sc();
+    const g=cx.createLinearGradient(0,0,0,H);
+    if(dark){g.addColorStop(0,'#0b1435');g.addColorStop(1,'#2b3f86')}else{g.addColorStop(0,'#2a9dff');g.addColorStop(1,'#bfe8ff')}
+    cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    if(dark){cx.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<40;i++){const sx=((i*97-camX*.05)%W+W)%W,sy=(i*53)%(H*.55);cx.fillRect(sx,sy,2,2)}cx.fillStyle='#f4f1de';cx.beginPath();cx.arc(W*.84,H*.2,24*s,0,7);cx.fill()}
+    else{cx.fillStyle='rgba(255,240,170,.35)';cx.beginPath();cx.arc(W*.84,H*.2,46*s,0,7);cx.fill();cx.fillStyle='#ffe066';cx.beginPath();cx.arc(W*.84,H*.2,28*s,0,7);cx.fill()}
+    ISLES.forEach(o=>{const x=((o.x-camX*.35)%(W+300)+W+300)%(W+300)-150,y=H*o.y;cx.fillStyle=dark?'rgba(120,150,220,.35)':'rgba(255,255,255,.45)';cx.fillRect(x,y,o.w*s,10*s);cx.fillStyle=dark?'rgba(80,100,170,.35)':'rgba(150,200,240,.5)';cx.fillRect(x,y+10*s,o.w*s,14*s)});
+    CLOUDS.forEach(o=>{const x=((o.x+t*.006-camX*.2)%(W+260)+W+260)%(W+260)-130,y=H*o.y;cx.fillStyle=dark?'rgba(200,210,255,.18)':'rgba(255,255,255,.85)';[[0,0,22],[22,-8,26],[46,0,20]].forEach(([a,b,r])=>{cx.beginPath();cx.arc(x+a*o.s*s,y+b*o.s*s,r*o.s*s,0,7);cx.fill()})});
+    cx.fillStyle=dark?'rgba(180,190,240,.22)':'rgba(255,255,255,.75)';for(let i=-1;i<W/50+2;i++){const x=i*50-(camX*.6%50);cx.beginPath();cx.arc(x,H+6,34,0,7);cx.fill()}
+
+    let ax=PX(S.step),ay=PY(S.step),air=false;
+    if(anim){const p=Math.min(1,(t-anim.t0)/anim.d);ax=PX(anim.a)+(PX(anim.b)-PX(anim.a))*p;ay=PY(anim.a)+(PY(anim.b)-PY(anim.a))*p-Math.sin(Math.PI*p)*80*s;air=p<1;if(p>=1)anim=null}
+    const tx=ax-W*.3;camX=still.matches?tx:camX+(tx-camX)*.08;
+    cx.save();cx.translate(-camX,0);
+    for(let i=0;i<=N();i++)block(PX(i),PY(i),s,i===N());
+    flag(PX(N()),PY(N())-12*s,s);
+    if(S.step<N())gem(PX(S.step+1),PY(S.step+1)-50*s,s,t);
+    if(!air){cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(ax,ay-6*s,16*s,4*s,0,0,7);cx.fill()}
+    const wt=t-wob,rot=wt<500?Math.sin(wt/40)*.12*(1-wt/500):0;
+    const sh=SHIRTS.find(x=>x.id===S.shirt)||SHIRTS[0];
+    hero(cx,ax,ay-6*s,s*1.05,sh.c||'#c8402f',S.hat,rot);
+    parts=parts.filter(p=>p.l-->0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.25;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,6,9)});
+    cx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* shop */
+const shots={};
+function portrait(char,shirt,hat,bust){const k=[char,shirt,hat,bust].join();if(!shots[k])shots[k]=world.shot({char,shirt:(SHIRTS.find(x=>x.id===shirt)||SHIRTS[0]).c,hat,bust,turn:bust?.35:.45},bust?92:150,bust?100:170);return shots[k]}
+const petPic=k=>{const l=lvOf(k),i='p'+k+l;return shots[i]||(shots[i]=world.shot({obj:PT.petMesh(k,l),turn:.5},92,100))};
+let bag=[];
+function shop(){
+  $('bUnbuy').hidden=!bag.length;
+  $('sGems').textContent=S.gems;
+  const cell=(it,kind,sw)=>{const own=S.owned.includes(it.id),on=S[kind]===it.id,can=own||S.gems>=it.cost;
+    return `<button class="item${on?' on':''}" type="button" data-k="${kind}" data-id="${it.id}" ${can?'':'disabled'}>${sw}<span>${esc(it.name)}</span><span class="price">${on?(kind==='char'?'Playing':'Wearing'):own?(kind==='char'?'Play':'Wear'):it.boss?'Beat '+esc(it.boss):GEM+it.cost}</span></button>`};
+  const pic=(c,s,h)=>world?`<img class="port" alt="" src="${portrait(c,s,h,1)}">`:'',own=WC&&WC.CHARS.find(x=>x.id===S.char).own;
+  $('gChars').innerHTML=WC?WC.CHARS.map(it=>cell(it,'char',pic(it.id,'own','none'))).join(''):'<p class="ask">Characters need 3D graphics, which this device does not have.</p>';
+  $('gPets').innerHTML=!world?'<p class="ask">Buddies need 3D graphics.</p>':S.pets.length?[`<button class="item${S.pet?'':' on'}" type="button" data-pet=""><span>No buddy</span></button>`].concat(S.pets.map(k=>`<button class="item${S.pet===k?' on':''}" type="button" data-pet="${esc(k)}"><img class="port" alt="" src="${petPic(k)}"><span>${esc(PT.petName(k))}</span><span class="price">Level ${lvOf(k)}</span></button>`)).join(''):'<p class="ask">Hatch an egg in Pet Hatchery to get your first buddy.</p>';
+  $('gShirts').innerHTML=SHIRTS.map(it=>cell(it,'shirt',`<span class="sw" style="background:${it.c||own||'#c8402f'}"></span>`)).join('');
+  $('gHats').innerHTML=HATS.concat(bossHats()).map(it=>cell(it,'hat',pic(S.char,S.shirt,it.id))).join('');
+  $('me').hidden=!world;if(world)$('me').src=portrait(S.char,S.shirt,S.hat);
+}
+$('dShop').addEventListener('click',e=>{const q=e.target.closest('[data-pet]');if(q){const v=q.dataset.pet;if(v===S.pet)return;bag.push({pet:S.pet});S.pet=v;save();dress();shop();return}const b=e.target.closest('.item');if(!b||b.disabled)return;const k=b.dataset.k;
+  const it=(k==='shirt'?SHIRTS:k==='hat'?HATS.concat(bossHats()):WC.CHARS).find(x=>x.id===b.dataset.id);
+  const buy=!S.owned.includes(it.id);if(buy&&S.gems<it.cost||S[k]===it.id)return;bag.push({char:S.char,shirt:S.shirt,hat:S.hat,id:it.id,paid:buy?it.cost:-1});
+  if(buy){S.gems-=it.cost;S.owned.push(it.id);sfx.buy()}
+  if(k==='char'&&S.char!==it.id)S.shirt='own';
+  S[k]=it.id;save();hud();dress();shop()});
+$('bUnbuy').addEventListener('click',()=>{const u=bag.pop();if(!u)return;if('pet' in u)S.pet=u.pet;else{S.char=u.char;S.shirt=u.shirt;S.hat=u.hat;if(u.paid>=0){S.gems+=u.paid;S.owned=S.owned.filter(x=>x!==u.id)}}save();hud();dress();shop()});
+$('bShop').addEventListener('click',()=>{bag=[];shop();$('dShop').showModal()});
+
+/* grown-ups */
+const ageButtons=()=>AGES.map(a=>`<button type="button" data-age="${a}" aria-pressed="${S.age===a}">${a===12?'12+':a}</button>`).join('');
+const gradeButtons=()=>GRADES.map((g,i)=>`<button type="button" data-grade="${i}" aria-pressed="${S.grade===i}">${g}</button>`).join('');
+let gv='read';
+const tabs=()=>['read','math'].map(k=>`<button type="button" data-sub="${k}" aria-pressed="${gv===k}">${SUBJ[k]}</button>`).join('');
+function now(){const t=tier();$('step').value=t+1;$('tierNow').textContent='Step '+(t+1)+' of 12, with '+(isMath()?'problems like '+M.LIKE[t]:'words like '+BANK[t].build.slice(0,3).map(x=>x.join('')).join(', '))+'.'}
+/* ---- progress report ---- */
+const HELP={hear:'Say two lookalike words, such as "ship" and "chip". Have the player point to the one you said.',build:'Write a word on paper, cut it into sound chunks, and put it back together.',rhyme:'Take turns naming words that rhyme with something in the room.',gap:'Leave a word out when you read aloud and let the player fill it in.',mean:'Pick one new word a day and swap in its opposite for fun.',order:'Write a short sentence, cut the words apart, and rebuild it.',part:'Say a word slowly and have the player write the letters for each sound.',beats:'Clap the beats in names of family and friends.',start:'Play "I spy something that starts with the sound..." using sounds, not letter names.',swap:'Make words from paper letters and change one letter at a time: cat, hat, hot, hop.',odd:'Name three things that go together and one that does not. Ask why.',sight:'Put five tricky words on the fridge and read them each morning.',riddle:'Make up riddles about things in the room.',seq:'After a show or a trip, ask what happened first, next and last.',quick:'Reread the same short page three days in a row. Speed grows with repeats.',story:'After each page, ask "What just happened?" and "What might happen next?"'};
+const PHELP={short:'three-letter words, such as cat, bed and pig',blend:'words with two consonants together, such as stop and jump',di:'words with sh, ch, th and ck',silent:'silent e pairs, such as cap and cape',r:'words with ar, or, er, ir and ur',team:'two vowels working together, such as rain and boat',long:'longer words, one chunk at a time'};
+const lastDays=(n,back)=>Array.from({length:n},(_,i)=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-(n-1-i)-(back||0));return{d,k:dayKey(d),v:S.days[dayKey(d)]}});
+const sum=l=>l.reduce((a,x)=>x.v?{n:a.n+x.v.n,ok:a.ok+x.v.ok,ms:a.ms+x.v.ms,days:a.days+1}:a,{n:0,ok:0,ms:0,days:0});
+const pct=(a,b)=>Math.round(100*a/b),plural=(n,w)=>n+' '+w+(n===1?'':'s'),short=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function facts(){
+  const wk=sum(lastDays(7)),pw=sum(lastDays(7,7));
+  const skill=(id,name,l,sub)=>({id,name,sub,n:(l||[]).length,p:l&&l.length?Math.round(rate(l)*100):null});
+  const types=TY().map(t=>skill(t[0],t[1],S.log[t[0]],'')),pats=PA().map(p=>skill(p[0],p[1],S.pat[p[0]],p[2])).reverse();
+  const known=types.filter(t=>t.n>=5).sort((a,b)=>b.p-a.p),kp=pats.filter(t=>t.n>=5).sort((a,b)=>a.p-b.p);
+  const strong=known.filter(t=>t.p>=80).slice(0,2),weak=known.filter(t=>t.p<70).slice(-2).reverse(),wp=kp.find(t=>t.p<70);
+  const fix=Object.values(S.fix).sort((a,b)=>b.miss-a.miss||b.due-a.due),isW=f=>isMath()?f.type!=='m-word':!/ /.test(f.label),HP=isMath()?M.HELP:HELP,PP=isMath()?M.PHELP:PHELP;
+  return{wk,pw,types,pats,strong,weak,wp,words:fix.filter(isW).slice(0,12),lines:fix.filter(f=>!isW(f)&&f.type!=='story').slice(0,3),
+    tips:weak.map(t=>HP[t.id]).concat(wp?['Practice '+PP[wp.id]+'.']:[]).slice(0,3)};
+}
+const list=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
+function headline(f){
+  if(!f.wk.n)return Object.keys(S.days).length?'No practice in the last 7 days.':'Nothing to report yet. Play a few rounds and check back.';
+  let t='In the last 7 days: '+plural(f.wk.n,'question')+' over '+plural(f.wk.days,'day')+', with '+pct(f.wk.ok,f.wk.n)+'% right on the first try.';
+  if(f.strong.length)t+=' Going well: '+list(f.strong.map(x=>x.name.toLowerCase()))+'.';
+  if(f.weak.length||f.wp)t+=' Needs practice: '+list(f.weak.map(x=>x.name.toLowerCase()).concat(f.wp?[f.wp.name.toLowerCase()]:[]))+'.';
+  return t}
+/* columns: one per day. y holds the count, or the difficulty step */
+function plot(days,get,top,name,says){
+  const W=Math.min(innerWidth-32,720)-44,H=170,ev=W<480?4:2,L=30,B=24,T=16,w=(W-L)/days.length,y=v=>T+(H-T-B)*(1-v/top),bw=Math.min(24,w*.6);let h='',last=-1;days.forEach((x,i)=>{if(x.v)last=i});
+  for(const g of[0,top/2,top])h+=`<line x1="${L}" x2="${W}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${L-8}" y="${y(g)+4}" text-anchor="end">${g}</text>`;
+  days.forEach((x,i)=>{const cx=L+w*(i+.5);if((days.length-1-i)%ev===0)h+=`<text x="${cx}" y="${H-6}" text-anchor="middle">${i===days.length-1?'Today':short(x.d)}</text>`;
+    if(x.v){const v=get(x.v),yy=y(v),b=y(0),r=Math.min(4,b-yy);h+=`<path d="M${cx-bw/2} ${b}V${yy+r}q0 ${-r} ${r} ${-r}H${cx+bw/2-r}q${r} 0 ${r} ${r}V${b}Z" fill="var(--bar)"/>`;if(i===last)h+=`<text class="v" x="${cx}" y="${yy-5}" text-anchor="middle">${v}</text>`}
+    h+=`<rect class="hit" x="${L+w*i}" y="${T}" width="${w}" height="${H-T}" tabindex="0" role="img" aria-label="${short(x.d)}: ${esc(x.v?says(x.v):'No practice')}" data-tip="${short(x.d)}\n${esc(x.v?says(x.v):'No practice')}"/>`});
+  return `<div class="plot"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${name}">${h}</svg></div>`}
+const rows=l=>`<div class="rows">${l.map(t=>`<div class="row"><span>${t.name}<small>${t.n?(t.n<5?'Just started: ':'')+'last '+plural(t.n,'try').replace('trys','tries')+(t.n<5?'':t.p>=80?'. Going well':t.p<70?'. Needs practice':'. Coming along'):'Not tried yet'}${t.sub?'<br>'+t.sub:''}</small></span><span class="track"><i style="width:${t.p||0}%"></i></span><b>${t.p===null?'':t.p+'%'}</b></div>`).join('')}</div>`;
+const saveText=()=>cloud==='on'?'Progress is saved to your Claude account'+(savedAt?' (last at '+new Date(savedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+')':'')+' and on this device.':cloud==='wait'?'Progress is saved on this device. Connecting to your Claude account.':cloud==='retry'?'Progress is saved on this device. Trying your Claude account again soon.':'Progress is saved on this device only.';
+function report(){
+  const f=facts(),d14=lastDays(14),mx=Math.max(10,...d14.map(x=>x.v?x.v.n:0)),top=Math.ceil(mx/10)*10,ds=f.wk.n&&f.pw.n?pct(f.wk.ok,f.wk.n)-pct(f.pw.ok,f.pw.n):null,t=tier();
+  const says=v=>plural(v.n,'question')+'\n'+pct(v.ok,v.n)+'% right first try\nStep '+v.lvl+' of 12';
+  const tile=(n,v,s)=>`<div class="tl"><span>${n}</span><b>${v}</b><small>${s}</small></div>`;
+  let h=`<p>${esc(headline(f))}</p>`;
+  if(Object.keys(S.days).length){
+    h+=`<div class="tiles4">${tile('Questions',f.wk.n,'last 7 days, '+f.pw.n+' the week before')}${tile('Right first try',f.wk.n?pct(f.wk.ok,f.wk.n)+'%':'–',ds===null?'last 7 days':(ds>0?'up '+ds+' points':ds<0?'down '+-ds+' points':'same as')+(ds?' from':'')+' the week before')}${tile(isMath()?'Minutes of math':'Minutes reading',Math.round(f.wk.ms/60000),'over '+plural(f.wk.days,'day'))}${tile('Difficulty','Step '+(t+1),isMath()?'of 12, like '+esc(M.LIKE[t]):'of 12, words like '+esc(BANK[t].build[0].join('')))}</div>
+    <p class="soft">The game gets harder as skills grow, so this number tends to stay near 75%. Look for the step to climb.</p>
+    <h3>Questions each day</h3>${plot(d14,v=>v.n,top,'Questions each day, last 14 days',says)}
+    <h3>Difficulty step each day</h3>${plot(d14,v=>v.lvl,12,'Difficulty step each day, last 14 days',says)}
+    <details><summary>Show these numbers as a table</summary><table><tr><th>Day</th><th>Questions</th><th>Right first try</th><th>Minutes</th><th>Step</th></tr>${d14.filter(x=>x.v).reverse().map(x=>`<tr><td>${short(x.d)}</td><td>${x.v.n}</td><td>${pct(x.v.ok,x.v.n)}%</td><td>${Math.round(x.v.ms/60000)}</td><td>${x.v.lvl}</td></tr>`).join('')}</table></details>
+    <h3>${isMath()?'Challenges':'Skills'}, right on the first try</h3>${rows(f.types.filter(t=>t.n))}${f.types.some(t=>!t.n)?`<p class="soft" style="margin-top:10px">Not tried yet: ${list(f.types.filter(t=>!t.n).map(t=>t.name.toLowerCase().replace('?','')))}.</p>`:''}
+    <h3>${isMath()?'Math skills':'Spelling patterns'}, right on the first try</h3>${rows(isMath()?f.pats.filter(t=>t.n):f.pats)}`;
+    if(f.tips.length)h+=`<h3>Try this together</h3><ul class="tips">${f.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+    if(f.words.length)h+=`<h3>${isMath()?'Problems':'Words'} to practice</h3><p class="soft">Missed lately. Tap one to hear it. The game brings each back until it is right three times.</p><div class="chips">${f.words.map(w=>isMath()?`<button type="button" data-math="${esc(JSON.stringify(mathSay(w.item)||[]))}">${fx(w.label)}</button>`:`<button type="button" data-hear="${esc((['hear','build','part','sight','beats'].includes(w.type)?'say:':'')+w.label)}">${esc(w.label)}${w.mix?`<small>picked “${esc(w.mix)}”</small>`:''}</button>`).join('')}</div>`;
+    if(f.lines.length)h+=`<h3>${isMath()?'Stories to try again':'Sentences to reread'}</h3><ul class="tips">${f.lines.map(w=>`<li>${esc(w.label)}</li>`).join('')}</ul>`;
+    if(S.fixed.length)h+=`<h3>Missed before, now learned</h3><div class="chips">${S.fixed.filter(w=>isMath()?w.label.length<44:!/ /.test(w.label)).slice(0,12).map(w=>`<span>${esc(w.label)}</span>`).join('')||'<p class="soft">'+plural(S.fixed.length,isMath()?'problem':'sentence')+'</p>'}</div>`;
+    h+=`<p class="soft" style="margin-top:20px">This shows how practice in this game is going. It is not a ${isMath()?'math':'reading'} test. If something stays hard for a few weeks, share this with a teacher.</p><button class="hb" id="bCopy" type="button" style="background:var(--tile);color:var(--ink)">Copy report as text</button><div id="copied"></div>`;
+  }
+  $('rep').innerHTML='<div class="seg" style="margin:0 0 14px">'+tabs()+'</div>'+h+`<p class="soft" style="margin-top:14px">${saveText()}</p>`;
+}
+function plain(){const f=facts(),l=x=>x.filter(t=>t.n>=5).map(t=>'- '+t.name+': '+t.p+'% of last '+t.n).join('\n')||'- Not enough yet';
+  return['Block Party '+SUBJ[S.subj].toLowerCase()+' report, '+new Date().toLocaleDateString('en-US',{dateStyle:'long'}),'Age '+(S.age===12?'12+':S.age)+', grade '+GRADES[S.grade]+'. Difficulty step '+(tier()+1)+' of 12.','',headline(f),'','Skills (right on the first try)',l(f.types),'',isMath()?'Math skills':'Spelling patterns',l(f.pats),...(f.words.length?['',(isMath()?'Problems':'Words')+' to practice: '+f.words.map(w=>w.label).join(isMath()?'; ':', ')]:[]),...(f.tips.length?['','Try together',...f.tips.map(t=>'- '+t)]:[])].join('\n')}
+$('bReport').addEventListener('click',()=>{$('dGrown').close();as(gv,report);$('dReport').showModal();$('dReport').scrollTop=0});
+$('rep').addEventListener('click',async e=>{const tb=e.target.closest('[data-sub]');if(tb){gv=tb.dataset.sub;as(gv,report);return}const mt=e.target.closest('[data-math]');if(mt){say(JSON.parse(mt.dataset.math));return}const w=e.target.closest('[data-hear]');if(w){say(w.dataset.hear);return}
+  if(e.target.id==='bCopy'){const t=as(gv,plain);try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(x){$('copied').innerHTML='<textarea readonly aria-label="Report text"></textarea>';const a=$('copied').firstChild;a.value=t;a.select()}}});
+const tipOn=e=>{const r=e.target.closest&&e.target.closest('[data-tip]'),t=$('tip');if(!r){t.hidden=true;return}t.textContent=r.dataset.tip;t.hidden=false;const a=r.getBoundingClientRect(),b=t.parentNode.getBoundingClientRect();t.style.left=clampN(a.left-b.left+a.width/2-t.offsetWidth/2,4,b.width-t.offsetWidth-4)+'px';t.style.top=(a.top-b.top-t.offsetHeight+10)+'px'};
+for(const ev of['pointerover','focusin','pointerdown'])$('dReport').addEventListener(ev,tipOn);
+
+/* first visit: ask age, grade and how reading feels */
+function setup(){const known=S.age&&S.grade>=0;let age=S.age||0,grade=S.grade,feel='ok';const nm=isMath()?'math':'reading',ready=()=>{$('bGo').disabled=!age||grade<0};cur=null;$('card').innerHTML=`<p class="kind">${known?'You picked '+SUBJ[S.subj]+'!':'Who is playing?'}</p><p class="ask">This picks a good place to start. The game adjusts from there.</p>${known?'':`<p class="q">How old are you?</p><div class="pick" id="sAge">${ageButtons()}</div><p class="q">What grade are you in?</p><div class="pick" id="sGrade">${gradeButtons()}</div>`}<p class="q">How does ${nm} feel?</p><div class="pick" id="sFeel">${[['hard','Hard'],['ok','OK'],['easy','Easy']].map(([k,n])=>`<button type="button" data-feel="${k}" aria-pressed="${k==='ok'}">${n}</button>`).join('')}</div><button class="go" id="bGo" type="button" ${known?'':'disabled'}>Let's go</button>`;
+  const mark=(box,b)=>box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(!known){$('sAge').onclick=e=>{const b=e.target.closest('button');if(b){age=+b.dataset.age;mark($('sAge'),b);ready()}};
+  $('sGrade').onclick=e=>{const b=e.target.closest('button');if(b){grade=+b.dataset.grade;mark($('sGrade'),b);ready()}}}
+  $('sFeel').onclick=e=>{const b=e.target.closest('button');if(b){feel=b.dataset.feel;mark($('sFeel'),b)}};
+  $('bGo').onclick=()=>{place(age,grade,feel);S.step=Math.min(S.step,N()-1);save();$('card').innerHTML='';lobby()};
+  $('card').scrollIntoView({block:'nearest'})}
+/* a new age only changes the course; a new grade picks a new starting difficulty */
+$('gAge').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.age===S.age)return;const top=S.step>=N();S.age=+b.dataset.age;S.step=top?N():Math.min(S.step,N()-1);save();rebuild();if(top&&world)world.cheer();as(gv,grown)});
+$('gGrade').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.grade===S.grade)return;const gr=+b.dataset.grade;for(const k of['read','math'])as(k,()=>{if(S.set)place(S.age,gr,S.feel)});S.grade=gr;save();as(gv,grown);if(cur&&!cur.done)next()});
+function grown(){
+  $('gAge').innerHTML=ageButtons();$('gGrade').innerHTML=gradeButtons();now();
+  $('gSub').innerHTML=tabs();$('readq').checked=S.readq;$('turns').checked=S.turns;$('rq').hidden=!isMath();$('hdSkill').textContent='How hard the '+SUBJ[S.subj].toLowerCase()+' questions are';
+  $('ck').innerHTML=TY().map(([k,n,d])=>`<label><input type="checkbox" id="t-${k}" data-t="${k}" ${S.types[k]?'checked':''}><span>${n}<small>${S.log[k]&&S.log[k].length?`${S.log[k].reduce((a,b)=>a+b)} of last ${S.log[k].length} right first try. Step ${tier(k)+1}`:d}</small></span></label>`).join('');
+  $('saveNote').textContent=saveText();$('rate').value=S.rate;$('snd').checked=S.sound;$('auto').checked=S.auto;
+}
+$('dGrown').addEventListener('change',e=>{const el=e.target;
+  if(el.id==='step'){as(gv,()=>{S.skill=+el.value-1;S.adj={};S.miss=0;S.warm=0;S.peak=tier();now()});if(gv===S.subj&&cur&&!cur.done)next()}
+  else if(el.id==='readq')S.readq=el.checked;else if(el.id==='turns')S.turns=el.checked;
+  else if(el.id==='auto'){S.auto=el.checked;as(gv,now)}
+  else if(el.dataset.t)as(gv,()=>{S.types[el.dataset.t]=el.checked;if(!Object.values(S.types).some(Boolean)){S.types[el.dataset.t]=true;el.checked=true}});
+  else if(el.id==='rate'){S.rate=+el.value;say('This is how fast I read.')}
+  else if(el.id==='snd')S.sound=el.checked;
+  save()});
+let armed=false;
+$('bReset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Tap again to reset everything';return}
+  const keepers={subj:S.subj,types:S.types,alt:{types:S.alt.types},readq:S.readq,turns:S.turns,rate:S.rate,sound:S.sound,auto:S.auto};S=norm({...keepers,era:Date.now()});pend=null;armed=false;$('clear').hidden=true;e.target.textContent='Reset gems, progress and report';save();dress();rebuild();$('dGrown').close();if($('start').hidden){G='obby';lobbyOn=false;show3(false);if(games)games.close();if(world)world.pause(false);$('lobby').hidden=true;document.querySelector('main').hidden=false;rebuild();setup()}});
+$('gSub').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gv=b.dataset.sub;as(gv,grown)}});
+$('bGrown').addEventListener('click',()=>{gv=S.subj;as(gv,grown);armed=false;$('bReset').textContent='Reset gems, progress and report';$('dGrown').showModal()});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+
+for(const[id,k]of[['bPlay','read'],['bMath','math']])$(id).addEventListener('click',()=>{playing=true;setSubj(k);$('start').hidden=true;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}unlock();lobby();hud()});
+
+function hello(){const back=S.solved>0||S.stage>1||S.step>0||S.gems>0;if(back)$('startMsg').textContent='Welcome back! You have '+S.gems+' gems.';else $('startMsg').textContent='Sixteen games. Pick your superpower.'}
+async function start(d){
+  load(d);if(S.step>=N()){nextStage();keep()}hud();
+  hello();if(window.claude&&window.claude.use)connect();else cloud='off';
+  window.claude?.hot?.snapshot?.(()=>({S}));
+  $('bPlay').disabled=$('bMath').disabled=false;later(load3);later(()=>{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})});
+}
+/* The 3D part loads behind the start screen. It keeps trying, and a slow first try can still win. */
+/* an iPad short of memory can drop the 3D picture. Progress is saved, so a fresh page is the sure way back. */
+let gone3=false;function nap(){hush();$('waitT').textContent='The picture took a nap';$('waitM').textContent='Your gems are safe. Tap the button to wake it up.';$('waitU').hidden=true;$('bRetry').textContent='Wake it up';$('bRetry').hidden=false;$('bWaitX').hidden=true;$('wait').hidden=false}
+async function load3(){
+  const tries=[];let mod=null,wake=null;
+  for(let i=0;!mod;i++){tries.push(import('./engine.js?v=76ce142f'+(i?'&try='+i:'')).then(m=>{mod=m;if(wake)wake()}).catch(()=>new Promise(r=>setTimeout(r,3000))));
+    await Promise.race([tries[i],new Promise(r=>{wake=r}),new Promise(r=>setTimeout(r,25000))]);if(!mod&&i>=1)waitSay(true);if(i>8&&!mod)await new Promise(r=>setTimeout(r,20000))}
+  try{WC=mod.WC;const w=WC.makeWorld($('c3'),{still});w.pause(true);PT=mod.PT;games=mod.makeGames($('c3'),w,{still,on:{pick(i){const b=$('card').querySelectorAll('.opt')[i];if(cur&&!cur.done&&b&&!b.disabled)judge(b)},chest(){next()},tap(k,i){if(R.tap)R.tap(i)},grab(){tone(900,.07,'sine',.07);tone(1350,.09,'sine',.06,.05)},hop(){tone(330,.1,'sine',.06);tone(500,.1,'sine',.05,.05)},thud(b){tone(b?90:130,.22,'square',.1);tone(b?55:80,.3,'sine',.2)},coin(){S.gems++;sfx.buy();hud();save()}}});world=w;eng='ok';dress();
+    $('c3').addEventListener('webglcontextlost',e=>{e.preventDefault();gone3=true;if(!lobbyOn&&!idle())nap()});$('c3').addEventListener('webglcontextrestored',()=>{gone3=false})}
+  catch(e){console.warn('3D is not available, using the flat view.',e);world=WC=games=null;eng='none';document.querySelector('.stage').classList.add('flat');requestAnimationFrame(frame)}
+  ixReady();hud();const f=want3;want3=null;$('wait').hidden=true;if(f)f();else if(lobbyOn)calm(()=>{if(lobbyOn)lobby()})}
+/* do not redraw the game list under a finger */
+let down=0;addEventListener('pointerdown',()=>{down=Date.now()},true);function calm(f){const d=700-(Date.now()-down);d>0?setTimeout(()=>calm(f),d):f()}
+let slowT=0;
+function waitSay(slow){$('waitM').textContent=slow?'This is taking a while. Check the Wi-Fi, or tap Try again.':'';$('bRetry').hidden=!slow}
+function waitFor(f){want3=f;$('waitT').textContent='Getting your game ready';$('waitU').hidden=false;waitSay(false);$('wait').hidden=false;clearTimeout(slowT);slowT=setTimeout(()=>{if(eng==='load')waitSay(true)},15000)}
+$('bWaitX').onclick=()=>{want3=null;$('wait').hidden=true;lobby()};$('bRetry').onclick=()=>{keep();location.reload()};
+/* The Claude page that holds the game shows it only once it has finished loading, so everything big waits until after that. */
+function later(f){let d=0;const go=()=>{if(d)return;d=1;setTimeout(()=>{const y=document.createElement('style');y.textContent=`@font-face{font-family:Fredoka;font-weight:500 700;font-display:swap;src:url(fonts/fredoka.woff2) format('woff2')}@font-face{font-family:Lexend;font-weight:400 600;font-display:swap;src:url(fonts/lexend.woff2) format('woff2')}`;document.head.append(y);document.documentElement.classList.add('late');setTimeout(f,150)},50)};if(document.readyState==='complete')go();else{addEventListener('load',go);setTimeout(go,6000)}}
+/* start even if the app never calls back */
+let begun=false;const begin=d=>{if(!begun){begun=true;start(d)}};
+if(window.claude&&window.claude.hot&&window.claude.hot.ready){window.claude.hot.ready(begin);setTimeout(()=>begin(window.claude.hot.data||{}),2500)}else begin(window.claude&&window.claude.hot&&window.claude.hot.data||{});
+}
+</script>
+</body>
+</html>

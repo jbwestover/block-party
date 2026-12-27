@@ -1,0 +1,9 @@
+const V='bp-76ce142f',VOICE='bp-voice-1',CORE=["./", "q.js?v=76ce142f", "engine.js?v=76ce142f", "voice2.json?v=76ce142f", "manifest.json", "icon-180.png", "fonts/fredoka.woff2", "fonts/lexend.woff2", "tex/brick.jpg", "tex/cloud.webp", "tex/grass.jpg", "tex/lava.jpg", "tex/leaf.webp", "tex/metal.jpg", "tex/pine.webp", "tex/rock.jpg", "tex/sand.jpg", "tex/snow.jpg", "tex/strata.jpg", "tex/tuft.webp", "tex/wood.jpg", "pic/boss.webp", "pic/course.webp", "pic/dragon.webp", "pic/escape.webp", "pic/garage.webp", "pic/house.webp", "pic/joke.webp", "pic/lava.webp", "pic/myst.webp", "pic/obby.webp", "pic/park.webp", "pic/pets.webp", "pic/race.webp", "pic/silly.webp", "pic/tale.webp", "pic/town.webp"];
+/* keeps the game on the device so it opens fast and works offline */
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('bp-')&&x!==V&&x!==VOICE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin)return;
+  /* the page itself: newest copy if the internet answers within 4 seconds, else the saved one */
+  if(q.mode==='navigate'){e.respondWith((async()=>{const saved=await caches.match('./');const net=fetch(q);net.catch(()=>{});if(!saved)return net;try{const r=await Promise.race([net,new Promise((_,n)=>setTimeout(n,4000))]);return r.ok?r:saved}catch(x){return saved}})());return}
+  u.searchParams.delete('try');const voice=u.pathname.includes('/v/');
+  e.respondWith((async()=>{const hit=await caches.match(u.href);if(hit)return hit;const r=await fetch(q);if(r.status===200){const c=r.clone();e.waitUntil(caches.open(voice?VOICE:V).then(x=>x.put(u.href,c)).catch(()=>{}))}return r})())});
