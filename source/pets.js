@@ -35,7 +35,7 @@ const MOVE={
  star(A,M,J,f,t){if(f<.45){const g=f/.45;M.rotation.x=-TAU*g;A.position.y=mid(g)*1.2}else{const g=(f-.45)/.55;M.rotation.y=g*TAU*3;A.position.y=mid(g)*.6;A.scale.multiplyScalar(1+.25*mid(g))}}};
 export function doTrick(m,n){if(m&&MOVE[n])m.userData.tr={n,t:-1}}
 export const busy=m=>!!(m&&m.userData.tr);
-export function petMesh(k,lv=1){
+export function petMesh(k,lv=1,hero){
   const{p,gold}=petKey(k),G=new T.Group(),A=new T.Group(),M0=new T.Group(),body=new T.Group(),in0=new T.Group(),J={tail:null,legs:[],ears:[],A,M:M0,size:.76+.046*(lv-1)};G.add(A);A.add(M0);M0.position.y=.35;M0.add(in0);in0.position.y=-.35;in0.add(body);
   const gm={metalness:.35,roughness:.28,emissive:"#7a4a00",emissiveIntensity:.35},M=c=>gold?std('#f2b92c',gm):p.metal?std(c,{metalness:.7,roughness:.3}):fab(c),main=M(p.c),bel=gold?std('#ffe08a',gm):p.metal?std(p.b,{emissive:p.b,emissiveIntensity:.5}):fab(p.b),ec=p.ec?M(p.ec):main,blk=std('#15161a',{roughness:.2}),wh=std('#ffffff');
   const add=(o,g,m,x=0,y=0,z=0)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;o.add(q);return q},piv=(o,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);o.add(g);return g};
@@ -64,7 +64,8 @@ export function petMesh(k,lv=1){
     else{const n=p.tail==='brush'?.17:.09,L=p.tail==='long'?.42:.3,m=add(t,box(n,L,n,n/2.2),main,0,L/2-.04,-.05);m.rotation.x=-.5;if(p.tail==='brush'||p.tail==='spike')add(t,p.tail==='spike'?new T.ConeGeometry(.08,.16,4):box(.14,.12,.14,.05),bel,0,L*.88,-.2)}}
   /* what a pet wears shows how far it has come */
   const ny=p.two?.45:.44,nz=p.two?-.02:.14;if(lv>=3){const c=add(body,new T.TorusGeometry(.2,.032,8,28),fab(lv>=6?'#2563eb':'#d8352c'),0,ny,nz);c.rotation.x=1.3;add(body,new T.SphereGeometry(.05,14,10),std('#f2b92c',{metalness:.5,roughness:.25}),0,ny-.05,nz+.22)}
-  if(lv>=5&&lv<10){const b=piv(h,.2,.34,.06);for(const s of[-1,1])add(b,new T.ConeGeometry(.075,.14,4),fab('#ec4899'),s*.075,0,0).rotation.z=s*1.571;add(b,new T.SphereGeometry(.035,10,8),fab('#ffffff'))}
+  if(hero){add(h,box(.45,.15,.05,.02),std('#2456c9',{roughness:.5}),0,.14,.195);for(const s of[-1,1])add(h,box(.05,.13,.4,.02),std('#2456c9',{roughness:.5}),s*.232,.14,0)}
+  if(lv>=5&&lv<10&&!hero){const b=piv(h,.2,.34,.06);for(const s of[-1,1])add(b,new T.ConeGeometry(.075,.14,4),fab('#ec4899'),s*.075,0,0).rotation.z=s*1.571;add(b,new T.SphereGeometry(.035,10,8),fab('#ffffff'))}
   if(lv>=7){const cp=J.cape=piv(body,0,.52,p.two?-.2:-.05),g=add(cp,box(.46,.025,.62,.012),std(lv>=10?'#7c3aed':'#e0402f',{roughness:.7}),0,0,-.3);g.castShadow=true}
   if(lv>=10){const cr=piv(h,0,.34,0),au=std('#f2b92c',{metalness:.5,roughness:.2,emissive:'#8a5a00',emissiveIntensity:.4});add(cr,new T.CylinderGeometry(.17,.16,.09,24),au,0,.03,0);for(let i=0;i<5;i++){const a=i*1.256;add(cr,new T.ConeGeometry(.045,.13,4),au,Math.sin(a)*.14,.12,Math.cos(a)*.14)}}
   J.head.scale.setScalar(1.22-.027*(lv-1));A.scale.setScalar(J.size);

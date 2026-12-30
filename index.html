@@ -74,7 +74,7 @@ main{display:grid;gap:16px;padding:0 max(16px,3vw) 24px;max-width:1240px;margin:
 .turn{position:absolute;top:10px;left:122px;right:14px;height:46px;display:flex;align-items:center;gap:12px;z-index:2;pointer-events:none}.turn[hidden]{display:none}.turn u{flex:1;height:20px;border-radius:12px;background:rgba(8,20,50,.6);border:3px solid #fff;overflow:hidden}.turn i{display:block;height:100%;width:100%;background:#ffc21a}.turn b{min-width:52px;text-align:center;font:700 26px/1 Fredoka,sans-serif;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.7)}
 .act{position:absolute;right:14px;bottom:14px;width:104px;height:104px;border-radius:50%;border:4px solid #fff;background:#e85d04;color:#fff;font:700 23px Fredoka,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.3);touch-action:none;z-index:2}.act[hidden]{display:none}.act:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
 .stage.mine #c3{touch-action:none}.stage.mine .tag,.stage.mine .dots,.stage.mine .hp{display:none}
-.chs{display:grid;gap:10px;margin:0 0 18px}.chs .tile{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;font-size:18px;padding:13px 16px}.chs .tile:disabled{opacity:.55}.chs em{font:600 14px Lexend,sans-serif;color:var(--soft)}
+.bk{text-align:left}.bk span,.bk em{display:block}.bk em{font:600 15px Lexend,sans-serif;color:var(--soft);margin-top:3px}.chs{display:grid;gap:10px;margin:0 0 18px}.chs .tile{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;font-size:18px;padding:13px 16px}.chs .tile:disabled{opacity:.55}.chs em{font:600 14px Lexend,sans-serif;color:var(--soft)}
 .ends{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ends li{background:var(--tile);border-radius:12px;padding:10px 14px}.ends .no{color:var(--soft)}
 .gm.hot{outline:5px solid #ffc21a}.gm.hot em{background:#e5352b;color:#fff}
 .lvl{margin:2px 0 8px;font-size:18px}.lvl b{font:700 22px Fredoka,sans-serif}.grow{display:block;height:16px;border-radius:10px;background:var(--line);overflow:hidden;margin-bottom:10px}.grow i{display:block;height:100%;background:var(--ok);border-radius:10px}
@@ -269,7 +269,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 </div></dialog>
 
 <div class="wait" id="wait" role="status" hidden><h2 id="waitT">Getting your game ready</h2><u id="waitU"><i></i></u><p id="waitM"></p><div class="two"><button class="go" id="bRetry" type="button" hidden>Try again</button><button class="mini" id="bWaitX" type="button">All games</button></div></div>
-<script src="q.js?v=76ce142f"></script>
+<script src="q.js?v=1e05b7aa"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -293,7 +293,15 @@ const TYPES=[
   ['odd','Odd one out','Find the word that does not belong'],
   ['sight','Tricky words','Common words that break the rules'],
   ['riddle','Riddle time','Use the clues to work it out'],
-  ['seq','What comes first?','Put the story in order']
+  ['seq','What comes first?','Put the story in order'],
+  ['fact','Fact or opinion?','Can you prove it, or is it a feeling?'],
+  ['why','What happened and why?','Match what happened with the reason'],
+  ['idea','Big idea','Find what it is mostly about'],
+  ['who','Who is it?','Work out who he, she, it or they is'],
+  ['glue','Word parts','Two small words make one big word'],
+  ['fix','Word endings','Pick the right form of the word'],
+  ['twin','Sound twins','Same sound, different word'],
+  ['mark','Fix the sentence','Capitals, commas and end marks']
 ];
 const BANK=window.WORD_BANK,EXTRA=[['a','e','i','o','u','b','d','t'],['sh','ch','th','st','fr','ck','a','o'],['ai','ee','oa','igh','ow','oi','ar'],['ing','ble','tion','pen','re','mo','ful','ly']];
 /* ---- difficulty ----
@@ -318,7 +326,8 @@ const PATS=[['long','Longer words','imagination, dragon'],['silent','Silent e','
 function pattern(w){w=w.toLowerCase();const v=w.replace(/([^aeiou])e$/,'$1').match(/[aeiouy]+/g)||[];
   return /[^aeiou]le$/.test(w)||v.length>1&&w.length>4?'long':/[aeiou][^aeiouwxyr]e$/.test(w)?'silent':/[aeiou]r/.test(w)?'r':/ai|ay|ee|ea|oa|ow|oo|ou|oi|oy|igh|ie|ue|ew|au|aw/.test(w)?'team':/sh|ch|th|wh|ph|ck|ng/.test(w)?'di':/^[^aeiou]{2}|([^aeiou])(?!\1)[^aeiou]$/.test(w)?'blend':'short'}
 const soundWord=c=>c.type==='hear'?c.target:c.type==='build'?c.item.join(''):c.type==='rhyme'?c.item[0]:c.type==='part'?c.item[0].replace('_',c.item[1]):c.type==='swap'?c.item[3]:'';
-const label=c=>c.type[1]==='-'?c.item.l:soundWord(c)||(c.type==='sight'?c.target:c.type==='seq'?c.item.join(' '):c.type==='mean'?c.item[1]:c.type==='gap'?c.item[0].replace('___',c.item[1]):c.type==='order'?c.item:c.item[0]);
+const T4=window.READ4.T4,is4=t=>T4.includes(t);
+const label=c=>c.type[1]==='-'||is4(c.type)?c.item.l:soundWord(c)||(c.type==='sight'?c.target:c.type==='seq'?c.item.join(' '):c.type==='mean'?c.item[1]:c.type==='gap'?c.item[0].replace('___',c.item[1]):c.type==='order'?c.item:c.item[0]);
 const rate=l=>l&&l.length?l.reduce((a,b)=>a+b,0)/l.length:null;
 const weakPat=()=>{const w=PA().map(p=>[p[0],S.pat[p[0]]]).filter(([,l])=>l&&l.length>=5&&rate(l)<.7).sort((a,b)=>rate(a[1])-rate(b[1]))[0];return w&&w[0]};
 /* weaker challenge types turn up more often, at most about 3 times as often */
@@ -343,7 +352,7 @@ const HATS=[{id:'none',name:'No hat',cost:0},{id:'cap',name:'Cap',cost:10},{id:'
 const bossHats=()=>PT?PT.BOSSES.map(b=>({id:b.hat,name:b.hatName,cost:1e9,boss:b.name.split(' the ')[0]})):[];
 const PRAISE=['Nice!','You got it!','Awesome!','Great reading!','Boom!','Super!','Way to go!'];
 
-const DEF={age:0,grade:-1,feel:'ok',skill:0,adj:{},log:{},pat:{},fix:{},fixed:[],days:{},era:0,at:0,miss:0,warm:8,peak:0,auto:true,char:'ace',recent:[],types:{hear:true,build:true,rhyme:true,gap:true,mean:true,order:true,quick:true,story:true,part:true,beats:true,start:true,swap:true,odd:true,sight:true,riddle:true,seq:true},pets:[],pet:'',petXp:{},boss:{n:0,at:0},book:[],courses:[],house:{},hown:[],kart:{c:'Red',p:'Plain',w:'',t:'No topper'},joke:{d:'',n:0},myst:{w:-1,n:0},rooms:0,adv:{at:'',bag:{},ch:0,snap:{},ends:[],got:[],lv:''},town:{n:0,done:[],now:'',k:0},plays:{},wins:0,day:{},rate:0.85,sound:true,gems:0,stage:1,step:0,streak:0,best:0,shirt:'own',hat:'none',owned:['red','none'],solved:0};
+const DEF={age:0,grade:-1,feel:'ok',skill:0,adj:{},log:{},pat:{},fix:{},fixed:[],days:{},era:0,at:0,miss:0,warm:8,peak:0,auto:true,char:'ace',recent:[],types:{hear:true,build:true,rhyme:true,gap:true,mean:true,order:true,quick:true,story:true,part:true,beats:true,start:true,swap:true,odd:true,sight:true,riddle:true,seq:true,fact:true,why:true,idea:true,who:true,glue:true,fix:true,twin:true,mark:true},pets:[],pet:'',petXp:{},boss:{n:0,at:0},book:[],courses:[],house:{},hown:[],kart:{c:'Red',p:'Plain',w:'',t:'No topper'},joke:{d:'',n:0},myst:{w:-1,n:0},rooms:0,adv:{at:'',bag:{},ch:0,snap:{},ends:[],got:[],lv:''},adv2:{},town:{n:0,done:[],now:'',k:0},plays:{},wins:0,day:{},rate:0.85,sound:true,gems:0,stage:1,step:0,streak:0,best:0,shirt:'own',hat:'none',owned:['red','none'],solved:0};
 /* ---- reading and math ----
    S.subj is the subject being played. These fields belong to one subject at a time; the other subject's copy waits in S.alt. */
 const M=window.MATH,OWN=['set','feel','skill','adj','log','pat','fix','fixed','days','miss','warm','peak','types','recent'],other=k=>k==='math'?'read':'math',SUBJ={read:'Reading',math:'Math'};
@@ -358,11 +367,11 @@ function as(k,f){const was=S.subj;if(was===k)return f();S=turn(S,k);try{return f
 function setSubj(k){if(S.subj!==k){S=turn(S,k);lastType='';sinceFix=9;S.warm=Math.max(S.warm,S.set?0:8)}}
 let S=null,cur=null,lastType='',sinceFix=9;
 /* ---- the games ---- G = game being played, R = this round (k of n answered). The obby keeps its own place in S.step */
-const GAME=[['obby','Sky Obby','Leap to the top of 8 tall courses',0],['tale','Story Adventure','You pick the path. Six ways it can end!',1],['boss','Boss Battle','Word power beats silly giants',0],['lava','Floor is Lava','Hop across the room. Do not touch the floor!',0],['race','Turbo Race','Right answers fire your turbo',0],['dragon','Dragon Chase','Grab the gold! A 12-foot dragon is after you',0],['escape','Escape Room','Find the letters and crack the password',0],
+const GAME=[['obby','Sky Obby','Leap to the top of 8 tall courses',0],['tale','Story Adventure','Three stories. You pick the path!',1],['boss','Boss Battle','Word power beats silly giants',0],['lava','Floor is Lava','Hop across the room. Do not touch the floor!',0],['race','Turbo Race','Right answers fire your turbo',0],['dragon','Dragon Chase','Grab the gold! A 12-foot dragon is after you',0],['escape','Escape Room','Find the letters and crack the password',0],
  ['myst','Weekly Mystery','Read the clues and catch the culprit',1],['silly','Silly Stories','You pick the words. Then hear your story!',1],['joke','Joke of the Day','Find the punchline',1],
  ['pets','Pet Hatchery','Crack eggs and collect 24 pets',2],['park','Pet Park','Teach your buddy tricks and watch it grow',2],['town','Block Town','Build a town, one answer at a time',2],['course','Course Builder','Design your own obstacle course',2],['house','My House','Decorate your own room',2],['garage','Kart Garage','Paint your race kart',2]];
 const MNAME={boss:[,'Math power beats silly giants'],escape:[,'Find the numbers and crack the code'],myst:['Number Mystery','Use number clues to catch the culprit'],silly:['Silly Problems','Pick the silly parts. Then solve it!'],joke:['Math Joke of the Day','Find the punchline']};
-const GROUPS=['Play','Think and laugh','Create and collect'],X=window.EXTRA,NODOTS=['tale','boss','park','silly','joke','house','garage'],FREE=['park','house','garage'];
+const GROUPS=['Play','Think and laugh','Create and collect'],X=window.EXTRA,TEXT=['obby','tale','myst','silly','joke'],NODOTS=['tale','boss','park','silly','joke','house','garage'],FREE=['park','house','garage'];
 const TAPS=['build','order','seq','m-build','m-order'];
 let G='obby',R={k:0,n:8},games=null,PT=null,lobbyOn=false;
 const obby=()=>G==='obby',rN=()=>obby()?N():R.n,rK=()=>obby()?S.step:R.k,gname=()=>GAME.find(g=>g[0]===G)[1];
@@ -388,7 +397,7 @@ function norm(s){
   const S=Object.assign({},DEF,s);S.types=Object.assign({},DEF.types,s.types||{});
   S.owned=Array.isArray(s.owned)?s.owned:DEF.owned.slice();
   for(const k of['own','none','red','ace','nova'])if(!S.owned.includes(k))S.owned.push(k);
-  for(const k of['adj','log','pat','fix','days','plays','day','petXp'])S[k]=obj(S[k]);S.pets=Array.isArray(S.pets)?S.pets.slice():[];S.boss={n:0,at:0,...obj(S.boss)};S.house=obj(S.house);S.kart={...DEF.kart,...obj(S.kart)};S.joke={...DEF.joke,...obj(S.joke)};S.myst={...DEF.myst,...obj(S.myst)};for(const k of['book','courses','hown'])S[k]=Array.isArray(S[k])?S[k].slice():[];S.town={n:0,now:'',k:0,...obj(S.town)};{const a={at:'',ch:0,lv:'',...obj(S.adv)};a.bag=obj(a.bag);a.snap=obj(a.snap);for(const k of['ends','got'])a[k]=Array.isArray(a[k])?a[k].slice():[];if(!window.ADV.P[a.at])a.at='';S.adv=a}S.town.done=Array.isArray(S.town.done)?S.town.done.slice():[];S.fixed=Array.isArray(S.fixed)?S.fixed:[];if(!S.age){S.skill=clampN(((s.level||1)-1)*3+(s.rise||0),0,TOP)}
+  for(const k of['adj','log','pat','fix','days','plays','day','petXp'])S[k]=obj(S[k]);S.pets=Array.isArray(S.pets)?S.pets.slice():[];S.boss={n:0,at:0,...obj(S.boss)};S.house=obj(S.house);S.kart={...DEF.kart,...obj(S.kart)};S.joke={...DEF.joke,...obj(S.joke)};S.myst={...DEF.myst,...obj(S.myst)};for(const k of['book','courses','hown'])S[k]=Array.isArray(S[k])?S[k].slice():[];S.town={n:0,now:'',k:0,...obj(S.town)};{const a={at:'',ch:0,lv:'',...obj(S.adv)};a.bag=obj(a.bag);a.snap=obj(a.snap);for(const k of['ends','got'])a[k]=Array.isArray(a[k])?a[k].slice():[];if(!window.ADV.P[a.at])a.at='';S.adv=a;S.adv2=obj(S.adv2);for(const b of window.ADV2)if(S.adv2[b.id]){const a={at:'',ch:0,...obj(S.adv2[b.id])};a.bag=obj(a.bag);a.snap=obj(a.snap);for(const k of['ends','got'])a[k]=Array.isArray(a[k])?a[k].slice():[];if(!b.P[a.at])a.at='';S.adv2[b.id]=a}}S.town.done=Array.isArray(S.town.done)?S.town.done.slice():[];S.fixed=Array.isArray(S.fixed)?S.fixed:[];if(!S.age){S.skill=clampN(((s.level||1)-1)*3+(s.rise||0),0,TOP)}
   if(s.set===undefined)S.set=!!S.age&&S.grade>=0;S.subj=S.subj==='math'?'math':'read';if(s.types===undefined||S.subj==='math')S.types=s.types||{};Object.assign(S,own(S,S.subj));S.alt=own(obj(S.alt),other(S.subj));S.mbook=Array.isArray(S.mbook)?S.mbook.slice():[];return S;
 }
 
@@ -447,7 +456,7 @@ const au=new Audio();let clips=null,sayId=0,lastUrl='';
 const packs=new Map();let ixP=null;
 /* give up on a stalled download so the page never waits forever */
 const get=(u,ms,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).then(async r=>{if(!r.ok)throw 0;return o.json?await r.json():await r.arrayBuffer()}).finally(()=>clearTimeout(t))};
-const ixReady=()=>ixP||(ixP=get('voice2.json?v=76ce142f',30000,{json:1}).then(j=>{clips=j}).catch(()=>{ixP=null}));
+const ixReady=()=>ixP||(ixP=get('voice2.json?v=1e05b7aa',30000,{json:1}).then(j=>{clips=j}).catch(()=>{ixP=null}));
 /* small voice files, newest 14 kept in memory */
 const pack=p=>{let q=packs.get(p);if(q)packs.delete(p);else q=get('v/'+p+'.mp3',20000).catch(()=>{packs.delete(p);return null});packs.set(p,q);while(packs.size>14)packs.delete(packs.keys().next().value);return q};
 /* fetch the sound for these lines ahead of time */
@@ -489,6 +498,7 @@ const mark6=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>
 const GENQ=window.GENQ;
 function pick(type,ease){
   if(type[1]==='-'){const t=Math.max(0,tier(type)-ease),wp=S.auto&&!ease&&Math.random()<.5&&weakPat()||'';let it,k;for(let i=0;i<14;i++){it=M.make(type,t,wp);k=mark6(type+it.l);if(!S.recent.includes(k))break}S.recent=S.recent.filter(x=>x!==k).concat(k).slice(-LONGAGO);return it}
+  if(is4(type)){const t=Math.max(0,tier(type)-ease);let best,at=1e9,bk;for(let i=0;i<14&&at>=0;i++){const it=window.READ4.make(type,t),k=mark6(type+it.l),j=S.recent.indexOf(k);if(j<at){best=it;at=j;bk=k}}S.recent=S.recent.filter(x=>x!==bk).concat(bk).slice(-LONGAGO);return best}
   const t=Math.max(0,tier(type)-ease),list=t===TOP?BANK[t][type].concat(BANK[t-1][type]):BANK[t][type],key=x=>mark6(type+t+JSON.stringify(x));
   const note=k=>{S.recent=S.recent.filter(x=>x!==k).concat(k).slice(-LONGAGO)};
   let fresh=list.filter(x=>!S.recent.includes(key(x)));
@@ -508,8 +518,9 @@ function next(){
   sinceFix++;
   if(S.auto&&!ease&&sinceFix>2){const f=Object.values(S.fix).filter(x=>x.due<=S.solved&&S.types[x.type]).sort((a,b)=>a.due-b.due)[0];
     if(f){sinceFix=0;lastType=f.type;cur={type:f.type,item:f.item,target:f.target,again:true,ease:0,tries:0,first:true,done:false,built:0};show();return}}
-  const type=S.auto&&!ease?weighted(opts):rnd(opts);lastType=type;if(isMath())pack(15).then(()=>pack(16+(tier('m-word')>>2)));else pack(tier(type)).then(()=>pack(21+tier(type)));
+  const type=S.auto&&!ease?weighted(opts):rnd(opts);lastType=type;
   cur={type,item:pick(type,ease),ease,tries:0,first:true,t0:performance.now(),done:false,built:0};show();
+  {const q=cur.item,l=isMath()?[].concat(M.say(q.s),q.h):is4(type)?[q.x,q.done]:type==='story'?[q[0]]:type==='hear'||type==='sight'?['say:'+cur.target]:[];early(l.filter(Boolean))}
 }
 const choices=l=>shuf(l.map((t,i)=>[t,i]).slice(0,cur.ease?2:9)).map(([t,i])=>`<button class="opt" type="button" data-v="${i}">${esc(t)}</button>`).join('');
 const spokenWord=c=>c.type==='build'?c.item.join(''):c.type==='part'?c.item[0].replace('_',c.item[1]):c.type==='beats'?c.item[0]:c.target;
@@ -529,6 +540,10 @@ const mathSay=q=>{const l=M.say(q.done||[q.l]);return l.length<8&&!q.seq&&!/___,
 function show(){
   const c=cur,card=$('card');let h='';
   if(c.type[1]==='-')h=mathCard(c);
+  else if(is4(c.type)){
+    const q=c.item,n=TYPES.find(t=>t[0]===c.type)[1],[a,b]=(q.x||'').split('___'),x=b===undefined?words(a):(a.trim()?words(a.trim())+' ':'')+'<span class="gap" id="gap">&nbsp;</span>'+(b.startsWith(' ')?' ':'')+words(b.trim()),long=c.type==='idea'||c.type==='who'&&q.x.length>60;
+    h=`<p class="kind">${n}</p><p class="ask">${esc(q.k)}</p>${q.g?`<p class="word big">${esc(q.g)}<span class="gap" id="gap">&nbsp;</span></p>`:''}${q.x?`<p class="${long?'story':'sent'}">${x}</p>`:''}${c.type==='fix'?'':`<button class="mini" id="readall" type="button" style="margin-bottom:16px">${SPK} ${c.type==='mark'?'Hear the sentence':'Read it to me'}</button>`}<div class="opts${['why','idea','mark'].includes(c.type)?' col':''}">${c.type==='fact'?['Fact','Opinion'].map(t=>`<button class="opt" type="button" data-v="${t===q.a?0:1}">${t}</button>`).join(''):choices([q.a].concat(q.o))}</div>`;
+  }
   else if(c.type==='hear'){
     if(!c.target){const wp=S.auto&&weakPat(),l=wp?c.item.filter(w=>pattern(w)===wp):[];c.target=rnd(l.length?l:c.item)}
     h=`<p class="kind">Listen and find</p><p class="ask">Tap the word you hear.</p><button class="hear" id="replay" type="button">${SPK} Hear the word</button><div class="opts">${shuf(c.ease||S.age&&S.age<7?[c.target].concat(shuf(c.item.filter(x=>x!==c.target)).slice(0,2)):c.item).map(w=>`<button class="opt" type="button" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
@@ -591,8 +606,8 @@ function right(btn){
   note(cur);learn(cur.type,cur.first,cur.tries);S.days[dayKey()].lvl=tier()+1;{const d=today();d.n++;d.s=Math.max(d.s,S.streak);extra+=quests()}extra+=petLearn(cur.first);if(helps())extra+=' '+nick(S.pet)+' strikes too!';if(S.auto&&tier()>S.peak){S.peak=tier();extra+=isMath()?' Level up! Trickier math ahead.':' Level up! Trickier words ahead.'}
   fb(rnd(PRAISE).replace('reading',isMath()?'math':'reading')+' +'+g+' gems.'+extra,'good');sfx.ok();
   let talk=null;const c=cur;if(c.type==='m-gap'&&$('gap')||c.type==='m-pat')$('gap').textContent=c.item.a;
-  if(c.type==='gap'||c.type==='part'){const e=$('gap');e.textContent=c.item[1]}
-  const line=c.type[1]==='-'?mathSay(c.item):c.type==='build'?c.item.join(''):c.type==='gap'?c.item[0].replace('___',c.item[1]):c.type==='order'?c.item:c.type==='part'?spokenWord(c):c.type==='swap'?c.item[3]:c.type==='seq'?c.item[2]:'';
+  if(c.type==='gap'||c.type==='part'){const e=$('gap');e.textContent=c.item[1]}if(is4(c.type)&&$('gap'))$('gap').textContent=c.item.a;
+  const line=c.type[1]==='-'?mathSay(c.item):is4(c.type)?c.item.done||(c.type==='fact'?'':c.item.a):c.type==='build'?c.item.join(''):c.type==='gap'?c.item[0].replace('___',c.item[1]):c.type==='order'?c.item:c.type==='part'?spokenWord(c):c.type==='swap'?c.item[3]:c.type==='seq'?c.item[2]:'';
   if(line){talk=spoken();say(line)}
   R.q=(R.q||0)+1;if(c.first)R.f=(R.f||0)+1;
   if(obby()){dress();jump(talk)}else advance(talk);
@@ -603,6 +618,7 @@ function wrong(btn){
   if(btn){shake(btn);if(btn.classList.contains('opt'))btn.disabled=true}
   const t=cur.type;
   if(t[1]==='-'){const c=cur,q=c.item;fb(q.h,'hint');if(q.hp&&$('hp2')&&!$('hp2').innerHTML)$('hp2').innerHTML=M.draw(q.hp);if(S.readq)setTimeout(()=>{if(cur===c&&!c.done)say(q.h)},400)}
+  else if(is4(t))fb(cur.item.h,'hint');
   else if(t==='part'){fb('Not quite. Listen for the sound in the gap.','hint');aft(()=>say('say:'+spokenWord(cur)))}
   else if(t==='beats'){fb('Clap once for each beat. Try it slowly.','hint');aft(()=>say(cur.item[0]))}
   else if(t==='start'){fb('You picked “'+btn.textContent+'”. Does it start like “'+cur.item[0]+'”?','hint');aft(()=>say(btn.textContent))}
@@ -626,7 +642,7 @@ $('card').addEventListener('click',e=>{
   if(w){say(w.dataset.say[0]==='#'?M.speak(w.dataset.say.slice(1)):w.dataset.say);w.classList.add('lit');setTimeout(()=>w.classList.remove('lit'),700);return}
   if(!cur)return;
   if(e.target.closest('#replay')){say(['rhyme','start','swap'].includes(cur.type)?cur.item[0]:'say:'+spokenWord(cur));return}
-  if(e.target.closest('#readall')){say(cur.type[1]==='-'?M.say(cur.item.s):cur.item[0]);return}
+  if(e.target.closest('#readall')){say(cur.type[1]==='-'?M.say(cur.item.s):is4(cur.type)?(['twin','mark'].includes(cur.type)?cur.item.done:cur.item.x):cur.item[0]);return}
   const b=e.target.closest('button.opt,button.tile');if(!b||b.disabled||cur.done)return;
   judge(b);
 });
@@ -729,25 +745,28 @@ function reading(s,p,fresh){const t=X.STORIES[s],fill=x=>x.replace(/\{(\d)\}/g,(
   $('bTell').dataset.r=rid;$('bTell').onclick=async()=>{$('bTell').disabled=true;games.do('act','talk');const done=await tell(L,ok,i=>{const c=$('card');c.querySelectorAll('.ln').forEach((e,k)=>e.classList.toggle('now',k===i))});if(!ok())return;games.do('act',done?'laugh':'rest');if(done){sfx.clear();if(S.pet)games.trick(PT.TRICKS[lvOf(S.pet)-1][0])}if($('bTell')){$('bTell').disabled=false;$('bTell').textContent='Hear it again'}};
   $('bMix').onclick=()=>ask5(s,[]);$('bMore').onclick=()=>silly()}
 /* Story Adventure: a book where the reader picks the path. Progress is kept page by page. */
-const A=window.ADV,chOf=id=>{const c='abcdf'.indexOf(id[0]);return c<0?5:c+1},aSay=t=>t.replace(/[“”]/g,'').replace(/’/g,"'").replace(/\b[A-Z]{3,}\b/g,m=>m[0]+m.slice(1).toLowerCase()),aWords=t=>t.replace(/’/g,"'").split(' ').map(w=>`<span class="w" data-say="${esc(w.replace(/[^A-Za-z']/g,''))}">${esc(w.replace(/'/g,'’'))}</span>`).join(' ');
+const BOOKS=[window.ADV].concat(window.ADV2),fresh=()=>({at:'',bag:{},ch:0,snap:{},ends:[],got:[]}),bs=b=>b.id==='sun'?S.adv:S.adv2[b.id]||(S.adv2[b.id]=fresh());let A=BOOKS[0];
+const chOf=id=>{const c='abcdf'.indexOf(id[0]);return c<0?5:c+1},aSay=t=>t.replace(/[“”]/g,'').replace(/’/g,"'").replace(/\b[A-Z]{3,}\b/g,m=>m[0]+m.slice(1).toLowerCase()),aWords=t=>t.replace(/’/g,"'").split(' ').map(w=>`<span class="w" data-say="${esc(w.replace(/[^A-Za-z']/g,''))}">${esc(w.replace(/'/g,'’'))}</span>`).join(' ');
 const aLong=()=>S.adv.lv?S.adv.lv==='h':(()=>{const o=S.subj==='read'?S:S.alt;return o.set?as('read',()=>tier())>3:S.grade>3})();
-const HINTS={e1:'Be a good friend.',e2:'Find a fair plan.',e3:'Help someone who is cold.',e4:'Be very, very brave.',e5:'Bring something sweet.',e6:'Listen to a sad rock.'};
-function aScene(id){const p=A.P[id],o={s:p.s,w:p.w,x:p.x,last:p.last,met:id!=='a1',sad:id==='b1',wake:id==='c1w',key:/^(d5|f1|f2|f1y|e[1-6])$/.test(id)},k=JSON.stringify(o);if(R.sc===k&&games.on()){games.do('act',p.a||'');return}R.sc=k;games.open('tale',1,{...o,a:p.a})}
-function story(){R.up=null;R.h=[];cur=null;const a=S.adv;R.k=0;R.sc='';games.open('tale',1,{s:'room',w:['pip'],met:true});
-  card(`<p class="kind">${esc(A.title)}</p><p class="ask">A story in five chapters. You pick what happens, and it can end six ways.</p><button class="go" id="bRead" type="button" style="margin-bottom:18px">${a.at?'Keep reading chapter '+chOf(a.at):a.ends.length?'Start again':'Start the story'}</button>${a.ch?`<p class="ask">Chapters</p><div class="chs">${A.CH.map(([t],i)=>`<button class="tile" type="button" data-c="${i}" ${i<=a.ch&&(!i||a.snap[i])?'':'disabled'}><span>${i+1}. ${esc(t)}</span><em>${i<=a.ch&&(!i||a.snap[i])?'Read':'Not yet'}</em></button>`).join('')}</div><p class="ask">Endings you found: ${a.ends.length} of 6</p><ul class="ends">${Object.keys(A.ENDS).map(k=>a.ends.includes(k)?`<li><b>${esc(A.ENDS[k])}</b></li>`:`<li class="no">Not found yet. Clue: ${aWords(HINTS[k])}</li>`).join('')}</ul>`:''}`);
+function aScene(id){const p=A.P[id],sun=A.id==='sun',o={s:p.s,w:p.w,x:p.x,pal:A.pal,last:p.last,met:!sun||id!=='a1',sad:sun&&id==='b1',wake:sun&&id==='c1w',key:sun&&/^(d5|f1|f2|f1y|e[1-6])$/.test(id)},k=JSON.stringify(o);if(R.sc===k&&games.on()){games.do('act',p.a||'');return}R.sc=k;games.open('tale',1,{...o,a:p.a})}
+function story(){R.up=null;R.h=[];cur=null;R.k=0;R.sc='';games.open('tale',1,{s:'room',w:['pip'],met:true});
+  card(`<p class="kind">Story Adventure</p><p class="ask">Pick a book. You choose what happens!</p><div class="opts col">${BOOKS.map((b,i)=>{const a=bs(b);return`<button class="opt bk" type="button" data-i="${i}"><span>${esc(b.title)}</span><em>${a.at?'Keep reading chapter '+chOf(a.at):a.ends.length?a.ends.length+' of 6 endings found':esc(b.tag)}</em></button>`}).join('')}</div>`);
+  each('[data-i]',e=>{A=BOOKS[+e.dataset.i];say(A.title);bookAt()})}
+function bookAt(){R.h=[];cur=null;const a=bs(A);R.up=()=>story();R.sc='';{const f=A.P[A.CH[0][1]];if(A.id!=='sun')games.open('tale',1,{s:f.s,w:['pal'],pal:A.pal,met:true})}
+  card(`<p class="kind">${esc(A.title)}</p><p class="ask">A story in five chapters. You pick what happens, and it can end six ways.</p><button class="go" id="bRead" type="button" style="margin-bottom:18px">${a.at?'Keep reading chapter '+chOf(a.at):a.ends.length?'Start again':'Start the story'}</button>${a.ch?`<p class="ask">Chapters</p><div class="chs">${A.CH.map(([t],i)=>`<button class="tile" type="button" data-c="${i}" ${i<=a.ch&&(!i||a.snap[i])?'':'disabled'}><span>${i+1}. ${esc(t)}</span><em>${i<=a.ch&&(!i||a.snap[i])?'Read':'Not yet'}</em></button>`).join('')}</div><p class="ask">Endings you found: ${a.ends.length} of 6</p><ul class="ends">${Object.keys(A.ENDS).map(k=>a.ends.includes(k)?`<li><b>${esc(A.ENDS[k])}</b></li>`:`<li class="no">Not found yet. Clue: ${aWords(A.HINTS[k])}</li>`).join('')}</ul>`:''}`);
   $('bRead').onclick=()=>{if(a.at)page(a.at);else{a.bag={};page('a1')}};each('[data-c]',e=>{const i=+e.dataset.c;a.bag=i?{...a.snap[i]}:{};page(A.CH[i][1])})}
-function page(id,note){const a=S.adv,p=A.P[id],ch=chOf(id),L=p[aLong()?'h':'e'],ok=here('tale'),me=R.pg={},on=()=>ok()&&R.pg===me;cur=null;a.at=id;
+function page(id,note){const a=bs(A),p=A.P[id],ch=chOf(id),L=p[aLong()?'h':'e'],ok=here('tale'),me=R.pg={},on=()=>ok()&&R.pg===me;cur=null;a.at=id;
   const C=(p.c||[]).filter(c=>!c[2]||!c[2].if||a.bag[c[2].if]);let g=0,end='';
   if(p.last){const n=ch;a.snap[n]={...a.bag};if(a.ch<n){a.ch=n;g=8}}
   if(p.end){const nw=!a.ends.includes(id);if(nw)a.ends.push(id);g=nw?15:3;a.at='';S.plays.tale=(S.plays.tale||0)+1;end=nw?'You found a new ending: ':'The end: '}
   if(p.last||p.end)if(g){S.gems+=g;sfx.clear()}hud();save();aScene(id);early(L.map(aSay));
   card(`<p class="kind">Chapter ${ch}: ${esc(A.CH[ch-1][0])}</p>${note?`<p class="fb good" style="margin:0 0 8px">${note}</p>`:''}<p class="story tale">${L.map((x,i)=>`<span class="ln" data-l="${i}">${aWords(x)}</span>`).join(' ')}</p><div class="two" style="justify-content:flex-start;margin-bottom:16px"><button class="mini" id="bTell" type="button">${SPK} Read it to me</button><button class="mini" id="bLv" type="button">${aLong()?'Shorter pages':'Longer pages'}</button></div>${p.end?`<p class="fb good">${end}<b>${esc(A.ENDS[id])}</b>. +${g} gems. You have found ${a.ends.length} of 6.</p><div class="two" style="margin-top:12px;justify-content:flex-start"><button class="go" id="bPath" type="button">Try a new path</button></div>`:p.last?`<p class="ask"><b>To be continued!</b>${g?' +'+g+' gems for finishing the chapter.':''}</p><button class="go" id="bNx" type="button">Next chapter</button>`:p.c?`<p class="ask">What will you do?</p><div class="opts col">${C.map((c,i)=>`<button class="opt" type="button" data-j="${i}">${esc(c[0])}</button>`).join('')}</div>`:'<button class="go" id="bNx" type="button">Next page</button>'}`);
   if(!R.h.length||R.h[R.h.length-1].id!==id)R.h.push({id,bag:{...a.bag}});
-  R.up=()=>{R.h.pop();const b=R.h.pop();if(b){a.bag={...b.bag};page(b.id)}else enter('tale')};
+  R.up=()=>{R.h.pop();const b=R.h.pop();if(b){a.bag={...b.bag};page(b.id)}else bookAt()};
   const go=(to,n)=>{hush();if(p.q&&!p.last){R.to=to;R.note=n;R.up=()=>{const h=R.h.pop();if(h)a.bag={...h.bag};cur=null;page(id)};next();const k=$('card').querySelector('.kind');if(k)k.insertAdjacentHTML('beforebegin',`<p class="ask" style="margin:0 0 6px">${n?n+' ':''}Get this right to turn the page.</p>`)}else page(to,n)};
-  if($('bNx'))$('bNx').onclick=()=>go(p.last?A.CH[ch][1]:p.go);if($('bPath'))$('bPath').onclick=()=>enter('tale');
-  each('[data-j]',e=>{const c=C[+e.dataset.j],f=c[2]||{};if(f.bag){for(const k of['rope','lamp','cake'])delete a.bag[k];a.bag[f.bag]=1}if(f.flag)a.bag[f.flag]=1;if(f.lose)delete a.bag[f.lose];let n='';if(f.good){n='Good reading! You used the clue.';if(!a.got.includes(id)){a.got.push(id);S.gems+=2;n+=' +2 gems.'}sfx.ok()}go(c[1],n)});
-  $('bLv').onclick=()=>{hush();a.lv=aLong()?'e':'h';R.h.pop();page(id)};
+  if($('bNx'))$('bNx').onclick=()=>go(p.last?A.CH[ch][1]:p.go);if($('bPath'))$('bPath').onclick=()=>bookAt();
+  each('[data-j]',e=>{const c=C[+e.dataset.j],f=c[2]||{};if(f.bag){for(const k of A.items)delete a.bag[k];a.bag[f.bag]=1}if(f.flag)a.bag[f.flag]=1;if(f.lose)delete a.bag[f.lose];let n='';if(f.good){n='Good reading! You used the clue.';if(!a.got.includes(id)){a.got.push(id);S.gems+=2;n+=' +2 gems.'}sfx.ok()}go(c[1],n)});
+  $('bLv').onclick=()=>{hush();S.adv.lv=aLong()?'e':'h';R.h.pop();page(id)};
   $('bTell').onclick=async()=>{const b=$('bTell');b.disabled=true;const O=[...$('card').querySelectorAll('[data-j]')],all=L.map(aSay).concat(O.map(x=>aSay(x.textContent))),sp=[...$('card').querySelectorAll('.ln')].concat(O);await tell(all,on,i=>sp.forEach((x,k)=>x.classList.toggle('now',k===i)));if(on()&&$('bTell')===b)b.disabled=false}}
 
 /* one new joke each day */
@@ -827,8 +846,8 @@ function lobby(){
   $('quests').innerHTML=QUEST.map(([k,n,name,g])=>{const v=Math.min(n,qv(k)),dn=today().got.includes(k);return`<div class="quest"><div>${name}<span>${dn?'Done':GEM+g}</span></div><u role="img" aria-label="${v} of ${n}"><i style="width:${dn?100:v/n*100}%"></i></u></div>`}).join('');
   const wake=PT?(awake()?bossOf(S.boss.n).name+' is awake!':'Next boss wakes in '+(S.boss.at-S.solved)):'';
   const jn=S.joke[JD()]!==dayKey(),mn=S.myst[MW()]!==week(),bk=isMath()?S.mbook:S.book;
-  const st={tale:S.adv.at?'Chapter '+chOf(S.adv.at)+': keep reading':S.adv.ends.length?S.adv.ends.length+' of 6 endings found':'New story!',escape:S.rooms?S.rooms+' escaped':'New',myst:mn?'New case!':'Case closed. New one next week',silly:bk.length?isMath()?plural(bk.length,'problem')+' made':plural(bk.length,'story').replace('storys','stories')+' in your book':'New',joke:jn?'New joke!':'Told today',course:S.courses.filter(c=>c&&c.l.length>3).length+' of 3 built',house:S.hown.length?plural(S.hown.length,'thing')+' bought':'Free starter room',garage:S.kart.c+(S.kart.p==='Plain'?'':', '+S.kart.p.toLowerCase()),boss:wake,park:S.pet&&PT?nick(S.pet)+' is level '+lvOf(S.pet):'Hatch a pet first',obby:'Stage '+S.stage,lava:S.plays.lava?plural(S.plays.lava,'room')+' crossed':'New',dragon:S.plays.dragon?plural(S.plays.dragon,'escape'):'New',race:S.wins?S.wins+(S.wins===1?' win':' wins'):S.plays.race?'No wins yet':'New',pets:S.pets.length+' of 24 pets',town:S.town.done.length+' of 12 built'};
-  $('gGames').innerHTML=GROUPS.map((h,q)=>'<h3>'+h+'</h3>'+GAME.filter(x=>x[3]===q).map(([id,n,t])=>{const mn2=isMath()&&MNAME[id];if(mn2){n=mn2[0]||n;t=mn2[1]||t}return`<button class="gm${id==='tale'&&!S.adv.ch||id==='boss'&&awake()||id==='myst'&&mn||id==='joke'&&jn?' hot':''}" type="button" data-g="${id}" ${eng!=='none'||id==='obby'?'':'disabled'}><img alt="" loading="lazy" decoding="async" src="pic/${id}.webp"><div><b>${n}</b><span>${eng!=='none'||id==='obby'?t:'Needs 3D graphics, which this device does not have'}</span><em>${st[id]}</em></div></button>`}).join('')).join('')}
+  const st={tale:(()=>{const n=BOOKS.reduce((x,b)=>x+bs(b).ends.length,0),o=BOOKS.filter(b=>!bs(b).at&&!bs(b).ends.length&&!bs(b).ch).length;return n?n+' of 18 endings found':o===3?'3 stories to pick from':BOOKS.some(b=>bs(b).at)?'Keep reading':'New story!'})(),escape:S.rooms?S.rooms+' escaped':'New',myst:mn?'New case!':'Case closed. New one next week',silly:bk.length?isMath()?plural(bk.length,'problem')+' made':plural(bk.length,'story').replace('storys','stories')+' in your book':'New',joke:jn?'New joke!':'Told today',course:S.courses.filter(c=>c&&c.l.length>3).length+' of 3 built',house:S.hown.length?plural(S.hown.length,'thing')+' bought':'Free starter room',garage:S.kart.c+(S.kart.p==='Plain'?'':', '+S.kart.p.toLowerCase()),boss:wake,park:S.pet&&PT?nick(S.pet)+' is level '+lvOf(S.pet):'Hatch a pet first',obby:'Stage '+S.stage,lava:S.plays.lava?plural(S.plays.lava,'room')+' crossed':'New',dragon:S.plays.dragon?plural(S.plays.dragon,'escape'):'New',race:S.wins?S.wins+(S.wins===1?' win':' wins'):S.plays.race?'No wins yet':'New',pets:S.pets.length+' of 24 pets',town:S.town.done.length+' of 12 built'};
+  $('gGames').innerHTML=GROUPS.map((h,q)=>'<h3>'+h+'</h3>'+GAME.filter(x=>x[3]===q).map(([id,n,t])=>{const mn2=isMath()&&MNAME[id];if(mn2){n=mn2[0]||n;t=mn2[1]||t}return`<button class="gm${id==='tale'&&!S.adv.ch||id==='boss'&&awake()||id==='myst'&&mn||id==='joke'&&jn?' hot':''}" type="button" data-g="${id}" ${eng!=='none'||TEXT.includes(id)?'':'disabled'}><img alt="" loading="lazy" decoding="async" src="pic/${id}.webp"><div><b>${n}</b><span>${eng!=='none'||TEXT.includes(id)?t:'Needs 3D graphics, which this device does not have'}</span><em>${st[id]}</em></div></button>`}).join('')).join('')}
 $('lSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.sub!==S.subj){setSubj(b.dataset.sub);if(S.set)save();lobby()}});
 $('gGames').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b&&!b.disabled)enter(b.dataset.g)});
 /* Back undoes the last choice. When there is nothing to undo it leaves the game, and asks first if a round would be lost. */
@@ -963,7 +982,7 @@ let gv='read';
 const tabs=()=>['read','math'].map(k=>`<button type="button" data-sub="${k}" aria-pressed="${gv===k}">${SUBJ[k]}</button>`).join('');
 function now(){const t=tier();$('step').value=t+1;$('tierNow').textContent='Step '+(t+1)+' of 12, with '+(isMath()?'problems like '+M.LIKE[t]:'words like '+BANK[t].build.slice(0,3).map(x=>x.join('')).join(', '))+'.'}
 /* ---- progress report ---- */
-const HELP={hear:'Say two lookalike words, such as "ship" and "chip". Have the player point to the one you said.',build:'Write a word on paper, cut it into sound chunks, and put it back together.',rhyme:'Take turns naming words that rhyme with something in the room.',gap:'Leave a word out when you read aloud and let the player fill it in.',mean:'Pick one new word a day and swap in its opposite for fun.',order:'Write a short sentence, cut the words apart, and rebuild it.',part:'Say a word slowly and have the player write the letters for each sound.',beats:'Clap the beats in names of family and friends.',start:'Play "I spy something that starts with the sound..." using sounds, not letter names.',swap:'Make words from paper letters and change one letter at a time: cat, hat, hot, hop.',odd:'Name three things that go together and one that does not. Ask why.',sight:'Put five tricky words on the fridge and read them each morning.',riddle:'Make up riddles about things in the room.',seq:'After a show or a trip, ask what happened first, next and last.',quick:'Reread the same short page three days in a row. Speed grows with repeats.',story:'After each page, ask "What just happened?" and "What might happen next?"'};
+const HELP={hear:'Say two lookalike words, such as "ship" and "chip". Have the player point to the one you said.',build:'Write a word on paper, cut it into sound chunks, and put it back together.',rhyme:'Take turns naming words that rhyme with something in the room.',gap:'Leave a word out when you read aloud and let the player fill it in.',mean:'Pick one new word a day and swap in its opposite for fun.',order:'Write a short sentence, cut the words apart, and rebuild it.',part:'Say a word slowly and have the player write the letters for each sound.',beats:'Clap the beats in names of family and friends.',start:'Play "I spy something that starts with the sound..." using sounds, not letter names.',swap:'Make words from paper letters and change one letter at a time: cat, hat, hot, hop.',odd:'Name three things that go together and one that does not. Ask why.',sight:'Put five tricky words on the fridge and read them each morning.',riddle:'Make up riddles about things in the room.',seq:'After a show or a trip, ask what happened first, next and last.',quick:'Reread the same short page three days in a row. Speed grows with repeats.',story:'After each page, ask "What just happened?" and "What might happen next?"',fact:'At dinner, say a fact and an opinion. Have the player tell which is which.',why:'Ask "What made that happen?" when something breaks, spills or goes right.',idea:'After a show or a chapter, ask for a title of five words or fewer.',who:'When you read aloud, stop at he, she or it and ask who that is.',glue:'Hunt for words made of two words, such as football and toothbrush.',fix:'Say "one dog, two..." or "Today I run, yesterday I..." and let the player finish.',twin:'Write see and sea, or two and too. Draw a picture for each one.',mark:'Write a sentence with a mistake in it. Let the player be the teacher.'};
 const PHELP={short:'three-letter words, such as cat, bed and pig',blend:'words with two consonants together, such as stop and jump',di:'words with sh, ch, th and ck',silent:'silent e pairs, such as cap and cape',r:'words with ar, or, er, ir and ur',team:'two vowels working together, such as rain and boat',long:'longer words, one chunk at a time'};
 const lastDays=(n,back)=>Array.from({length:n},(_,i)=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-(n-1-i)-(back||0));return{d,k:dayKey(d),v:S.days[dayKey(d)]}});
 const sum=l=>l.reduce((a,x)=>x.v?{n:a.n+x.v.n,ok:a.ok+x.v.ok,ms:a.ms+x.v.ms,days:a.days+1}:a,{n:0,ok:0,ms:0,days:0});
@@ -1070,11 +1089,11 @@ async function start(d){
 let gone3=false;function nap(){hush();$('waitT').textContent='The picture took a nap';$('waitM').textContent='Your gems are safe. Tap the button to wake it up.';$('waitU').hidden=true;$('bRetry').textContent='Wake it up';$('bRetry').hidden=false;$('bWaitX').hidden=true;$('wait').hidden=false}
 async function load3(){
   const tries=[];let mod=null,wake=null;
-  for(let i=0;!mod;i++){tries.push(import('./engine.js?v=76ce142f'+(i?'&try='+i:'')).then(m=>{mod=m;if(wake)wake()}).catch(()=>new Promise(r=>setTimeout(r,3000))));
+  for(let i=0;!mod;i++){tries.push(import('./engine.js?v=1e05b7aa'+(i?'&try='+i:'')).then(m=>{mod=m;if(wake)wake()}).catch(()=>new Promise(r=>setTimeout(r,3000))));
     await Promise.race([tries[i],new Promise(r=>{wake=r}),new Promise(r=>setTimeout(r,25000))]);if(!mod&&i>=1)waitSay(true);if(i>8&&!mod)await new Promise(r=>setTimeout(r,20000))}
   try{WC=mod.WC;const w=WC.makeWorld($('c3'),{still});w.pause(true);PT=mod.PT;games=mod.makeGames($('c3'),w,{still,on:{pick(i){const b=$('card').querySelectorAll('.opt')[i];if(cur&&!cur.done&&b&&!b.disabled)judge(b)},chest(){next()},tap(k,i){if(R.tap)R.tap(i)},grab(){tone(900,.07,'sine',.07);tone(1350,.09,'sine',.06,.05)},hop(){tone(330,.1,'sine',.06);tone(500,.1,'sine',.05,.05)},thud(b){tone(b?90:130,.22,'square',.1);tone(b?55:80,.3,'sine',.2)},coin(){S.gems++;sfx.buy();hud();save()}}});world=w;eng='ok';dress();
     $('c3').addEventListener('webglcontextlost',e=>{e.preventDefault();gone3=true;if(!lobbyOn&&!idle())nap()});$('c3').addEventListener('webglcontextrestored',()=>{gone3=false})}
-  catch(e){console.warn('3D is not available, using the flat view.',e);world=WC=games=null;eng='none';document.querySelector('.stage').classList.add('flat');requestAnimationFrame(frame)}
+  catch(e){console.warn('3D is not available, using the flat view.',e);world=WC=null;games=new Proxy({},{get:(_,k)=>({on:()=>true,right:()=>500,wrong:()=>500,tags:()=>['',''],moves:()=>[],rank:()=>1})[k]||(()=>0)});eng='none';if(!$('lobby').hidden)lobby();document.querySelector('.stage').classList.add('flat');requestAnimationFrame(frame)}
   ixReady();hud();const f=want3;want3=null;$('wait').hidden=true;if(f)f();else if(lobbyOn)calm(()=>{if(lobbyOn)lobby()})}
 /* do not redraw the game list under a finger */
 let down=0;addEventListener('pointerdown',()=>{down=Date.now()},true);function calm(f){const d=700-(Date.now()-down);d>0?setTimeout(()=>calm(f),d):f()}
