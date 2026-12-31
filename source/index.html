@@ -240,7 +240,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
   <div class="ck"><label><input type="checkbox" id="auto"><span>Adjust to how the player does<small>Harder after right answers, easier after misses</small></span></label></div>
   <h3>Challenge types</h3>
   <div class="ck" id="ck"></div>
-  <div class="ck"><label><input type="checkbox" id="turns"><span>Turns at the controls<small>After every few right answers, 10 to 22 seconds to run, race or throw</small></span></label></div>
+  <div class="ck"><label><input type="checkbox" id="turns"><span>Turns at the controls<small>After every 5 to 10 right answers, 10 to 22 seconds to run, race or throw</small></span></label></div>
   <div class="ck" id="rq"><label><input type="checkbox" id="readq"><span>Read math questions out loud<small>Keeps the challenge on math, not on reading</small></span></label></div>
   <h3>Read-aloud speed</h3>
   <input type="range" id="rate" min="0.5" max="1.2" step="0.05" aria-label="Read-aloud speed">
@@ -327,6 +327,7 @@ const label=c=>c.type[1]==='-'||is4(c.type)?c.item.l:soundWord(c)||(c.type==='si
 const rate=l=>l&&l.length?l.reduce((a,b)=>a+b,0)/l.length:null;
 const weakPat=()=>{const w=PA().map(p=>[p[0],S.pat[p[0]]]).filter(([,l])=>l&&l.length>=5&&rate(l)<.7).sort((a,b)=>rate(a[1])-rate(b[1]))[0];return w&&w[0]};
 /* weaker challenge types turn up more often, at most about 3 times as often */
+function turnIn(){return 5+Math.floor(Math.random()*6)}
 const need=t=>{const l=S.log[t]||[];return 1+2.5*(1-(l.reduce((a,b)=>a+b,0)+1.5)/(l.length+2))};
 function weighted(l){let x=Math.random()*l.reduce((a,t)=>a+need(t),0);for(const t of l)if((x-=need(t))<=0)return t;return l[l.length-1]}
 const dayKey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -352,7 +353,7 @@ const DEF={age:0,grade:-1,feel:'ok',skill:0,adj:{},log:{},pat:{},fix:{},fixed:[]
 /* ---- reading and math ----
    S.subj is the subject being played. These fields belong to one subject at a time; the other subject's copy waits in S.alt. */
 const M=window.MATH,OWN=['set','feel','skill','adj','log','pat','fix','fixed','days','miss','warm','peak','types','recent'],other=k=>k==='math'?'read':'math',SUBJ={read:'Reading',math:'Math'};
-Object.assign(DEF,{turns:true,subj:'read',set:false,alt:{},readq:true,mbook:[]});
+Object.assign(DEF,{turns:true,mt:null,esc:null,subj:'read',set:false,alt:{},readq:true,mbook:[]});
 const isMath=()=>S.subj==='math',TY=()=>isMath()?M.TYPES:TYPES,PA=()=>isMath()?M.PATS:PATS;
 const allOn=k=>Object.fromEntries((k==='math'?M.TYPES:TYPES).map(t=>[t[0],true]));
 function own(o,k){const f={};for(const x of OWN)f[x]=o[x]===undefined?DEF[x]:o[x];for(const x of['adj','log','pat','fix','days'])f[x]=obj(f[x]);for(const x of['fixed','recent'])f[x]=Array.isArray(f[x])?f[x].slice():[];f.set=!!f.set;f.types={...allOn(k)};for(const t in f.types)if(o.types&&o.types[t]===false)f.types[t]=false;return f}
@@ -393,6 +394,8 @@ function norm(s){
   const S=Object.assign({},DEF,s);S.types=Object.assign({},DEF.types,s.types||{});
   S.owned=Array.isArray(s.owned)?s.owned:DEF.owned.slice();
   for(const k of['own','none','red','ace','nova'])if(!S.owned.includes(k))S.owned.push(k);
+  {const e=obj(S.esc),v=obj(e.lv),l=k=>Number.isFinite(v[k])?Math.min(6,Math.max(4,v[k])):4;S.esc={lv:{read:l('read'),math:l('math')},room:Number.isInteger(e.room)?((e.room%4)+4)%4:0,old:Array.isArray(e.old)?e.old.slice(-12):[]}}
+  {const m=obj(S.mt),w=(v,a,b,d)=>Number.isFinite(v)&&v>=a&&v<=b?Math.floor(v):d;S.mt={q:w(m.q,0,99,0),f:w(m.f,0,99,0),need:w(m.need,5,10,turnIn())}}
   for(const k of['adj','log','pat','fix','days','plays','day','petXp'])S[k]=obj(S[k]);S.pets=Array.isArray(S.pets)?S.pets.slice():[];S.boss={n:0,at:0,...obj(S.boss)};S.house=obj(S.house);S.kart={...DEF.kart,...obj(S.kart)};S.joke={...DEF.joke,...obj(S.joke)};S.myst={...DEF.myst,...obj(S.myst)};for(const k of['book','courses','hown'])S[k]=Array.isArray(S[k])?S[k].slice():[];S.town={n:0,now:'',k:0,...obj(S.town)};{const a={at:'',ch:0,lv:'',...obj(S.adv)};a.bag=obj(a.bag);a.snap=obj(a.snap);for(const k of['ends','got'])a[k]=Array.isArray(a[k])?a[k].slice():[];if(!window.ADV.P[a.at])a.at='';S.adv=a;S.adv2=obj(S.adv2);for(const b of window.ADV2)if(S.adv2[b.id]){const a={at:'',ch:0,...obj(S.adv2[b.id])};a.bag=obj(a.bag);a.snap=obj(a.snap);for(const k of['ends','got'])a[k]=Array.isArray(a[k])?a[k].slice():[];if(!b.P[a.at])a.at='';S.adv2[b.id]=a}}S.town.done=Array.isArray(S.town.done)?S.town.done.slice():[];S.fixed=Array.isArray(S.fixed)?S.fixed:[];if(!S.age){S.skill=clampN(((s.level||1)-1)*3+(s.rise||0),0,TOP)}
   if(s.set===undefined)S.set=!!S.age&&S.grade>=0;S.subj=S.subj==='math'?'math':'read';if(s.types===undefined||S.subj==='math')S.types=s.types||{};Object.assign(S,own(S,S.subj));S.alt=own(obj(S.alt),other(S.subj));S.mbook=Array.isArray(S.mbook)?S.mbook.slice():[];return S;
 }
@@ -506,6 +509,7 @@ function pick(type,ease){
   const it=rnd(fresh);note(key(it));return it;
 }
 function next(){
+  if(due()){mine(next);return}
   if(pend)take();
   let on=TY().map(t=>t[0]).filter(t=>S.types[t]);if(!on.length){on=[TY()[0][0]];S.types[on[0]]=true}
   let opts=on.length>1?on.filter(t=>t!==lastType):on;
@@ -605,7 +609,7 @@ function right(btn){
   if(c.type==='gap'||c.type==='part'){const e=$('gap');e.textContent=c.item[1]}if(is4(c.type)&&$('gap'))$('gap').textContent=c.item.a;
   const line=c.type[1]==='-'?mathSay(c.item):is4(c.type)?c.item.done||(c.type==='fact'?'':c.item.a):c.type==='build'?c.item.join(''):c.type==='gap'?c.item[0].replace('___',c.item[1]):c.type==='order'?c.item:c.type==='part'?spokenWord(c):c.type==='swap'?c.item[3]:c.type==='seq'?c.item[2]:'';
   if(line){talk=spoken();say(line)}
-  R.q=(R.q||0)+1;if(c.first)R.f=(R.f||0)+1;
+  if(TURN[G]&&S.turns){S.mt.q++;if(c.first)S.mt.f++}if(c.first)R.hit=(R.hit||0)+1;
   if(obby()){dress();jump(talk)}else advance(talk);
 }
 function wrong(btn){
@@ -677,15 +681,17 @@ function advance(talk){const pet=helps();R.k+=pet?2:1;const ms=games.right({firs
   const me=cur;Promise.all([talk,new Promise(r=>setTimeout(r,ms+350))]).then(()=>{if(cur!==me)return;if(G==='tale'){R.k=0;page(R.to);return}if(R.k>=R.n&&G!=='myst'&&G!=='escape')finish();else if(G==='myst'&&R.k%2===0)clue();else if(G==='escape')foundLetter();else mine(next)})}
 const RUN={lava:['The floor is lava!','The floor is lava! Do not touch it. Each right answer is one jump.','Jump!'],dragon:['Run!','Cinder the dragon is 12 feet tall. That is as tall as two grown-ups! You took her gold, and she wants it back.','Run!']};
 function runCard(g){const[k,t,b]=RUN[g];card(`<p class="kind">${k}</p><p class="sent">${words(t)}</p><button class="mini" id="bTaunt" type="button" style="margin-bottom:16px">${SPK} Read it to me</button><br><button class="go" id="bFight" type="button">${b}</button>`);$('bTaunt').onclick=()=>say(t);$('bFight').onclick=()=>{hush();next()}}
-/* your turn: every few right answers, the player takes the controls. Right the first time means a longer turn. */
-const TURN={obby:[3,'Run, jump, and grab the coins!','Use the joystick to steer. Tap Jump to leap over gaps and logs.','Jump'],course:[3,'Run, jump, and grab the coins!','Use the joystick to steer. Tap Jump to leap over gaps and logs.','Jump'],race:[2,'Drive, grab the coins, and miss the cones!','Steer with the joystick, or slide your finger on the road. Coins make you faster.',''],boss:[2,'Throw, and stay out of the red circles!','Move with the joystick. Tap Throw when the boss is in front of you.','Throw'],lava:[2,'Jump from cushion to cushion!','Move with the joystick. Tap Jump to hop. Red cushions are about to sink!','Jump'],dragon:[2,'Grab the gold, and run from the dragon!','Run with the joystick. When you see red on the floor, get out of the way!','']};
-function mine(then){const t=TURN[G];if(!t||!S.turns||!games||(R.q||0)<t[0]){then();return}
-  const sec=Math.min(22,10+3*(R.f||0)),f=R.f||0,r0=R,g0=G,ok=()=>R===r0&&G===g0&&!lobbyOn;R.q=R.f=0;cur=null;
+/* your turn: after 5 to 10 right answers (picked at random each time), the player takes the controls. Right the first time means a longer turn.
+   The count lives in the save, so it carries on from one round or game to the next. */
+const due=()=>!!TURN[G]&&S.turns&&eng==='ok'&&S.mt.q>=S.mt.need,used=()=>{S.mt={q:0,f:0,need:turnIn()};save()};
+const TURN={obby:['x','Run, jump, and grab the coins!','Use the joystick to steer. Tap Jump to leap over gaps and logs.','Jump'],course:['x','Run, jump, and grab the coins!','Use the joystick to steer. Tap Jump to leap over gaps and logs.','Jump'],race:['x','Drive, grab the coins, and miss the cones!','Steer with the joystick, or slide your finger on the road. Coins make you faster.',''],boss:['x','Throw, and stay out of the red circles!','Move with the joystick. Tap Throw when the boss is in front of you.','Throw'],lava:['x','Jump from cushion to cushion!','Move with the joystick. Tap Jump to hop. Red cushions are about to sink!','Jump'],dragon:['x','Grab the gold, and run from the dragon!','Run with the joystick. When you see red on the floor, get out of the way!','']};
+function mine(then){const t=TURN[G];if(!due()){then();return}
+  const f=S.mt.f,sec=Math.min(22,10+3*f),r0=R,g0=G,ok=()=>R===r0&&G===g0&&!lobbyOn;cur=null;
   const own=G==='obby'||G==='course';if(own){const th=G==='course'?R.t:['Sky','Jungle','Candy','Space'][(S.stage-1)%4];games.open('dash',1,{theme:th})}$('dots').hidden=true;$('tCourse').hidden=$('tHigh').hidden=true;
   const back=()=>{if(!ok())return;show3(false);if(G==='obby'){games.close();world.pause(false)}else if(G==='course')games.open('course',R.n,{list:R.l,theme:R.t,play:true,at:R.k});show3(true);hud();then()};
   card(`<p class="kind">Your turn!</p><p class="sent">${words(t[1])}</p><p class="ask">${t[2]}</p><p class="ask">${f?'You got '+f+' right on the first try, so you get':'You get'} <b>${sec} seconds</b>.</p><div class="two" style="justify-content:flex-start"><button class="go" id="bMine" type="button">Go!</button><button class="mini" id="bSkip" type="button">Skip</button></div>`);say('Your turn! '+t[1]);
-  $('bSkip').onclick=()=>{hush();back()};
-  $('bMine').onclick=()=>{hush();tone(520,.12,'square',.05);tone(780,.2,'square',.05,.14);card(`<p class="kind">Go, go, go!</p><p class="ask">${t[2]}</p>`);$('tLeft').style.width='100%';$('tGot').textContent='0';$('turn').hidden=false;$('bAct').hidden=!t[3];$('bAct').textContent=t[3];document.querySelector('.stage').classList.add('mine');
+  $('bSkip').onclick=()=>{hush();used();back()};
+  $('bMine').onclick=()=>{hush();used();tone(520,.12,'square',.05);tone(780,.2,'square',.05,.14);card(`<p class="kind">Go, go, go!</p><p class="ask">${t[2]}</p>`);$('tLeft').style.width='100%';$('tGot').textContent='0';$('turn').hidden=false;$('bAct').hidden=!t[3];$('bAct').textContent=t[3];document.querySelector('.stage').classList.add('mine');
     games.play(sec,{tick(l,n){$('tLeft').style.width=l*100+'%';$('tGot').textContent=n},done(n){if(!ok())return;$('turn').hidden=$('bAct').hidden=true;document.querySelector('.stage').classList.remove('mine');$('nub').style.transform='';show3(true);sfx.clear();const g=Math.min(6,Math.ceil(n/(G==='boss'?3:4)));S.gems+=g;if(G==='boss')R.hits=(R.hits||0)+n;hud();if(own)$('dots').hidden=$('tCourse').hidden=$('tHigh').hidden=true;save();
       card(`<p class="kind">${n?'Nice moves!':'Time is up!'}</p><p class="ask">${G==='boss'?'You hit '+esc(bname(R.b))+' '+n+(n===1?' time.':' times.'):'You grabbed '+n+(n===1?' coin.':' coins.')}${g?' +'+g+' gem'+(g===1?'':'s')+'!':' You will get more next time.'}</p><button class="go" id="bOn" type="button">Keep going</button>`);$('bOn').onclick=back}});show3(true);document.querySelector('.stage').scrollIntoView({block:'nearest',behavior:'smooth'})}}
 $('bAct').addEventListener('pointerdown',e=>{e.preventDefault();games&&games.act()});$('bAct').addEventListener('click',e=>{if(!e.detail)games&&games.act()});
@@ -694,7 +700,7 @@ function finish(){cur=null;let g=5,t='',m='',nx='Play again';S.plays[G]=(S.plays
   if(G==='dragon'){const c=games.do('caught')||0;g=c?6:10;t='You got away!';m=c?'Cinder caught you '+(c===1?'one time':c+' times')+', and you still got away with the gold.':'Cinder never caught you!';nx='Run again'}
   if(G==='boss'){const b=R.b,mega=bossNow()>=8;if(R.fresh){S.boss={n:S.boss.n+1,at:S.solved+15};g=mega?25:15;t=bname(b)+' is beaten!';m=b.bye;if(!S.owned.includes(b.hat)){S.owned.push(b.hat);S.hat=b.hat;m+=' You won the '+b.hatName+'!'}}else{t='You beat '+bname(b)+' again!';m=b.bye}nx='Rematch';setTimeout(()=>say(b.bye),1200)}
   if(G==='myst'){const b=R.c,first=S.myst[MW()]!==week();g=first?20:4;if(first)S.myst={...S.myst,[MW()]:week(),n:S.myst.n+1};t='Case closed!';m=b.name.split(' ')[0]+' did it! '+(first?'You have solved '+plural(S.myst.n,'mystery').replace('mysterys','mysteries')+'. A new case opens next week.':'A new case opens next week.');nx='Solve it again'}
-  if(G==='escape'){g=10;S.rooms++;t='You escaped!';m='The '+(isMath()?'code':'password')+' was “'+R.word+'”. A new room is waiting.';nx='Next room'}
+  if(G==='escape'){const was=clues();roomDone();g=6+was;S.rooms++;t='You escaped!';m='The '+(isMath()?'code':'password')+' was “'+R.word+'”. '+(clues()>was?'You are getting good at this! The next room has '+clues()+' clues.':'A new room is waiting.');nx='Next room'}
   if(G==='course'){g=6;t='You reached the trophy!';m='You built it and you beat it.';nx='Back to building'}
   if(G==='race'){const k=games.rank();g=[0,10,7,5,5][k];if(k===1)S.wins++;t=k===1?'You won the race!':'You came in '+['','','2nd','3rd','4th'][k]+'!';m=k===1?'First place!':'Right on the first try gives the biggest turbo.';nx='Race again'}
   if(G==='pets'){t=R.pet?PT.petName(R.pet)+' hatched!':'What a hatch!';if(R.pet&&!S.pets.includes(R.pet))S.pets.push(R.pet);if(!S.pet&&R.pet){S.pet=R.pet;m='Your new buddy will follow you around.'}else m='Visit the Pet Park to meet your new pet.';nx='Next egg'}
@@ -789,9 +795,11 @@ function clue(){cur=null;const c=R.c,i=R.k/2-1,q=c.clues[i],t=q.t||X.CLUES[q.k][
   R.tap=k=>{if(!ok()||R.out.has(k)||!q.out.some(x=>!R.out.has(x)))return;if(q.out.includes(k)){R.out.add(k);games.do('clear',k);tone(620,.12,'sine',.1);draw()}else{games.do('huh',k);sfx.no();draw(esc(c.sus[k].name.split(' ')[0])+' does fit the clue. Look again.')}};
   draw();if(i===0||tier()<5||isMath())say(ts)}
 function confess(){const c=R.c,ok=here('myst');R.tap=null;games.do('catch',c.who);sfx.clear();card(`<p class="kind">${esc(c.name.split(' ')[0])} confesses!</p><p class="sent">${words(c.c)}</p>`);tell([c.c],ok).then(()=>{if(ok())finish()})}
-/* escape room: each search earns a letter */
-function escape(){card(`<p class="kind">${esc(X.ROOMS[R.room].t)}</p><p class="ask">The door is locked! ${isMath()?'Each hiding spot has a number for the code.':'Each hiding spot has a letter of the password.'} Where will you look?</p><div class="opts col">${X.ROOMS[R.room].spots.slice(0,R.n).map((t,i)=>R.got[i]?'':`<button class="opt" type="button" data-i="${i}">${esc(t)}</button>`).join('')}</div>${letters()}`);
-  R.tap=i=>{if(R.got[i]||cur)return;R.at=i;R.tap=null;const lk=R.lk=Math.random();say(X.ROOMS[R.room].spots[i]);games.do('look',i);const ok=here('escape');$('card').querySelectorAll('.opt').forEach(b=>b.disabled=true);setTimeout(()=>{if(ok()&&R.lk===lk)next()},1500)};each('[data-i]',e=>R.tap(+e.dataset.i))}
+/* escape room: each search earns a letter. The number of clues follows how the last rooms went: it creeps up after a strong room and down after a hard one. */
+const clues=()=>Math.min(S.age&&S.age<9?5:6,Math.floor(S.esc.lv[S.subj]));
+function roomDone(){const e=S.esc,k=S.subj,p=(R.hit||0)/R.n;e.lv[k]=clampN(e.lv[k]+(p>=.8?.5:p<.5?-.5:0),4,6)}
+function escape(){card(`<p class="kind">${esc(X.ROOMS[R.room].t)}</p><p class="ask">The door is locked! ${isMath()?'Each hiding spot has a number for the code.':'Each hiding spot has a letter of the password.'} ${R.n-R.k===R.n?'Find all '+R.n+'.':'You need '+(R.n-R.k)+' more.'} Where will you look?</p><div class="opts col">${R.sp.map((t,i)=>R.got[i]?'':`<button class="opt" type="button" data-i="${i}">${esc(X.SPOTS[t])}</button>`).join('')}</div>${letters()}`);
+  R.tap=i=>{if(R.got[i]||cur)return;R.at=i;R.tap=null;const lk=R.lk=Math.random();say(X.SPOTS[R.sp[i]]);games.do('look',i);const ok=here('escape');$('card').querySelectorAll('.opt').forEach(b=>b.disabled=true);setTimeout(()=>{if(ok()&&R.lk===lk)next()},1500)};each('[data-i]',e=>R.tap(+e.dataset.i))}
 const letters=()=>{const l=R.got.filter(Boolean).join('');return l?`<p class="ask" style="margin-top:14px">${isMath()?'Numbers':'Letters'} found:</p><div class="slots">${l.split('').map(c=>`<span class="slot full">${c}</span>`).join('')}</div>`:''};
 function foundLetter(){cur=null;if(!R.mix){const l=R.word.split('');let m;do m=shuf(l);while(m.join('')===R.word);R.mix=m}const i=R.at,k=R.got.filter(Boolean).length;R.got[i]=k===R.n-1?R.mix.slice(k).join(''):R.mix[k];
   if(R.k<R.n){games.do('back');escape();return}
@@ -826,7 +834,8 @@ function enter(g,arg){
   if(g==='race')o.kart=S.kart;if(g==='garage'){o.d=S.kart;R.tab=0}if(g==='house'){o.d=S.house;R.tab=0}
   if(g==='silly')o.name=isMath()?'Silly Problems':'Silly Stories';if(g==='joke')o.name='Joke of the Day';if(g==='lava'){o.from=(S.plays.lava||0)*3%8;o.pal=rnd(WC.CHARS.filter(c=>c.id!==S.char)).id}
   if(g==='myst'){R.c=isMath()?mathCase(week()):caseOf(week());o.sus=R.c.sus;R.n=R.c.clues.length*2}
-  if(g==='escape'){const t=(isMath()?M.CODES:X.CODES)[tier()<4?0:tier()<8?1:2],[w,c]=t[(S.rooms*7+3)%t.length],room=S.rooms%4;R.word=w;R.clue=c;R.room=room;R.n=Math.min(5,w.length);R.got=[];Object.assign(o,{word:w,theme:room,spots:R.n,name:X.ROOMS[room].t})}
+  if(g==='escape'){const e=S.esc,k=S.subj,n=R.n=clues(),old=e.old,room=(e.room+1+Math.floor(Math.random()*3))%4;let c;if(isMath())for(let i=0;i<20;i++){c=M.code(n,tier()<4?0:tier()<8?1:2);if(!old.includes(c[0]))break}else c=rnd(X.CODES[n-4].filter(x=>!old.includes(x[0])));
+    e.room=room;e.old=old.concat(c[0]).slice(-12);R.word=c[0];R.clue=c[1];R.room=room;R.got=[];R.sp=shuf(Object.keys(X.SPOTS)).slice(0,n);Object.assign(o,{word:R.word,theme:room,spots:R.sp,seed:1+Math.floor(Math.random()*90000),name:X.ROOMS[room].t})}
   if(g==='course'){R.slot=arg&&arg.slot||0;const q=S.courses[R.slot]||{t:X.THEMES[R.slot%4],l:[]};R.l=q.l.slice();R.t=q.t;R.play=!!(arg&&arg.play);R.n=R.play?R.l.length:1;Object.assign(o,{list:R.l,theme:R.t,play:R.play})}
   if(g==='pets'){R.n=5;const all=PT.PETS.map(p=>p.id),left=all.filter(p=>!S.pets.includes(p)),gold=all.map(p=>p+'*').filter(p=>!S.pets.includes(p));R.pet=rnd(left.length?left:gold.length?gold:all);Object.assign(o,{pets:S.pets,count:S.pets.length,gold:!left.length,next:R.pet})}
   if(g==='town'){const b=PT.BUILD.find(x=>x.id===S.town.now);R.n=b?b.n:1;R.k=b?Math.min(S.town.k,b.n-1):0;R.build=b&&b.id;Object.assign(o,{town:S.town.n,done:S.town.done,now:R.build||'',k:R.k})}
