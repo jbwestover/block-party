@@ -269,7 +269,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 </div></dialog>
 
 <div class="wait" id="wait" role="status" hidden><h2 id="waitT">Getting your game ready</h2><u id="waitU"><i></i></u><p id="waitM"></p><div class="two"><button class="go" id="bRetry" type="button" hidden>Try again</button><button class="mini" id="bWaitX" type="button">All games</button></div></div>
-<script src="q.js?v=c99af7f5"></script>
+<script src="q.js?v=8636f521"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -316,7 +316,7 @@ function place(age,grade,feel){S.set=true;S.age=age;S.grade=grade;S.feel=feel;S.
 function learn(type,ok,tries){
   S.log[type]=(S.log[type]||[]).concat(ok?1:0).slice(-12);S.miss=ok?0:S.miss+1;
   if(!S.auto)return;
-  const d=(ok?(S.streak>4?.17:.12):tries>1?-.55:-.42)*(S.warm>0||S.miss>2||S.streak>9?2.2:1);if(S.warm>0)S.warm--;
+  const d=(ok?(S.streak>4?.17:.12):tries>1?-.55:-.42)*(ok?1+.25*lift():1-.3*lift())*(S.warm>0||S.miss>2||S.streak>9?2.2:1);if(S.warm>0)S.warm--;
   S.skill=clampN(S.skill+d*.7,0,TOP);S.adj[type]=clampN((S.adj[type]||0)+d*.5,-2,2);
 }
 /* ---- what the player needs ----
@@ -353,7 +353,7 @@ const HATS=[{id:'none',name:'No hat',cost:0},{id:'cap',name:'Cap',cost:10},{id:'
 const bossHats=()=>PT?PT.BOSSES.map(b=>({id:b.hat,name:b.hatName,cost:1e9,boss:b.name.split(' the ')[0]})):[];
 const PRAISE=['Nice!','You got it!','Awesome!','Great reading!','Boom!','Super!','Way to go!'];
 
-const DEF={age:0,grade:-1,feel:'ok',skill:0,adj:{},log:{},pat:{},fix:{},fixed:[],days:{},era:0,at:0,miss:0,warm:8,peak:0,auto:true,char:'ace',recent:[],types:{hear:true,build:true,rhyme:true,gap:true,mean:true,order:true,quick:true,story:true,part:true,beats:true,start:true,swap:true,odd:true,sight:true,riddle:true,seq:true,fact:true,why:true,idea:true,who:true,glue:true,fix:true,twin:true,mark:true},pets:[],pet:'',petXp:{},boss:{n:0,at:0},book:[],courses:[],house:{},hown:[],kart:{c:'Red',p:'Plain',w:'',t:'No topper'},joke:{d:'',n:0},myst:{w:-1,n:0},rooms:0,adv:{at:'',bag:{},ch:0,snap:{},ends:[],got:[],lv:''},adv2:{},town:{n:0,done:[],now:'',k:0},plays:{},wins:0,day:{},rate:0.85,sound:true,gems:0,stage:1,step:0,streak:0,best:0,shirt:'own',hat:'none',owned:['red','none'],solved:0};
+const DEF={age:0,grade:-1,feel:'ok',skill:0,adj:{},log:{},pat:{},fix:{},fixed:[],days:{},era:0,at:0,miss:0,warm:8,peak:0,auto:true,char:'ace',recent:[],types:{hear:true,build:true,rhyme:true,gap:true,mean:true,order:true,quick:true,story:true,part:true,beats:true,start:true,swap:true,odd:true,sight:true,riddle:true,seq:true,fact:true,why:true,idea:true,who:true,glue:true,fix:true,twin:true,mark:true},pets:[],pet:'',petXp:{},boss:{n:0,at:0},book:[],courses:[],house:{},hown:[],kart:{c:'Red',p:'Plain',w:'',t:'No topper'},joke:{d:'',n:0},myst:{w:-1,n:0},rooms:0,dinos:{},adv:{at:'',bag:{},ch:0,snap:{},ends:[],got:[],lv:''},adv2:{},town:{n:0,done:[],now:'',k:0},plays:{},wins:0,day:{},rate:0.85,sound:true,gems:0,stage:1,step:0,streak:0,best:0,shirt:'own',hat:'none',owned:['red','none'],solved:0};
 /* ---- reading and math ----
    S.subj is the subject being played. These fields belong to one subject at a time; the other subject's copy waits in S.alt. */
 const M=window.MATH,OWN=['set','feel','skill','adj','log','pat','fix','fixed','days','miss','warm','peak','types','recent'],other=k=>k==='math'?'read':'math',SUBJ={read:'Reading',math:'Math'};
@@ -368,7 +368,7 @@ function as(k,f){const was=S.subj;if(was===k)return f();S=turn(S,k);try{return f
 function setSubj(k){if(S.subj!==k){S=turn(S,k);lastType='';sinceFix=9;S.warm=Math.max(S.warm,S.set?0:8)}}
 let S=null,cur=null,lastType='',sinceFix=9;
 /* ---- the games ---- G = game being played, R = this round (k of n answered). The obby keeps its own place in S.step */
-const GAME=[['obby','Sky Obby','Leap to the top of 8 tall courses',0],['tale','Story Adventure','Three stories. You pick the path!',1],['boss','Boss Battle','Word power beats silly giants',0],['lava','Floor is Lava','Hop across the room. Do not touch the floor!',0],['race','Turbo Race','Right answers fire your turbo',0],['dragon','Dragon Chase','Grab the gold! A 12-foot dragon is after you',0],['escape','Escape Room','Find the letters and crack the password',0],
+const GAME=[['obby','Sky Obby','Leap to the top of 8 tall courses',0],['tale','Story Adventure','Three stories. You pick the path!',1],['boss','Boss Battle','Word power beats silly giants',0],['lava','Floor is Lava','Hop across the room. Do not touch the floor!',0],['race','Turbo Race','Right answers fire your turbo',0],['dragon','Dragon Chase','Grab the gold! A 12-foot dragon is after you',0],['eggs','Dino Egg Dash','Sneak past Big Rex and hatch 18 dinosaurs',0],['drive','Football Drive','Call the play and march to a touchdown',0],['escape','Escape Room','Find the letters and crack the password',0],
  ['myst','Weekly Mystery','Read the clues and catch the culprit',1],['silly','Silly Stories','You pick the words. Then hear your story!',1],['joke','Joke of the Day','Find the punchline',1],
  ['pets','Pet Hatchery','Crack eggs and collect 24 pets',2],['park','Pet Park','Teach your buddy tricks and watch it grow',2],['town','Block Town','Build a town, one answer at a time',2],['course','Course Builder','Design your own obstacle course',2],['house','My House','Decorate your own room',2],['garage','Kart Garage','Paint your race kart',2]];
 const MNAME={boss:[,'Math power beats silly giants'],escape:[,'Find the numbers and crack the code'],myst:['Number Mystery','Use number clues to catch the culprit'],silly:['Silly Problems','Pick the silly parts. Then solve it!'],joke:['Math Joke of the Day','Find the punchline']};
@@ -400,7 +400,7 @@ function norm(s){
   for(const k of['own','none','red','ace','nova'])if(!S.owned.includes(k))S.owned.push(k);
   {const e=obj(S.esc),v=obj(e.lv),l=k=>Number.isFinite(v[k])?Math.min(6,Math.max(4,v[k])):4;S.esc={lv:{read:l('read'),math:l('math')},room:Number.isInteger(e.room)?((e.room%4)+4)%4:0,old:Array.isArray(e.old)?e.old.slice(-12):[]}}
   {const m=obj(S.mt),w=(v,a,b,d)=>Number.isFinite(v)&&v>=a&&v<=b?Math.floor(v):d;S.mt={q:w(m.q,0,99,0),f:w(m.f,0,99,0),need:w(m.need,5,10,turnIn())}}
-  for(const k of['adj','log','pat','fix','days','plays','day','petXp'])S[k]=obj(S[k]);S.pets=Array.isArray(S.pets)?S.pets.slice():[];S.boss={n:0,at:0,...obj(S.boss)};S.house=obj(S.house);S.kart={...DEF.kart,...obj(S.kart)};S.joke={...DEF.joke,...obj(S.joke)};S.myst={...DEF.myst,...obj(S.myst)};for(const k of['book','courses','hown'])S[k]=Array.isArray(S[k])?S[k].slice():[];S.town={n:0,now:'',k:0,...obj(S.town)};{const a={at:'',ch:0,lv:'',...obj(S.adv)};a.bag=obj(a.bag);a.snap=obj(a.snap);for(const k of['ends','got'])a[k]=Array.isArray(a[k])?a[k].slice():[];if(!window.ADV.P[a.at])a.at='';S.adv=a;S.adv2=obj(S.adv2);for(const b of window.ADV2)if(S.adv2[b.id]){const a={at:'',ch:0,...obj(S.adv2[b.id])};a.bag=obj(a.bag);a.snap=obj(a.snap);for(const k of['ends','got'])a[k]=Array.isArray(a[k])?a[k].slice():[];if(!b.P[a.at])a.at='';S.adv2[b.id]=a}}S.town.done=Array.isArray(S.town.done)?S.town.done.slice():[];S.fixed=Array.isArray(S.fixed)?S.fixed:[];if(!S.age){S.skill=clampN(((s.level||1)-1)*3+(s.rise||0),0,TOP)}
+  for(const k of['adj','log','pat','fix','days','plays','day','petXp'])S[k]=obj(S[k]);S.pets=Array.isArray(S.pets)?S.pets.slice():[];{const d=obj(S.dinos);S.dinos={};for(const[id]of window.EXTRA.DINOS)if(Number.isFinite(d[id])&&d[id]>0)S.dinos[id]=Math.floor(d[id])}S.boss={n:0,at:0,...obj(S.boss)};S.house=obj(S.house);S.kart={...DEF.kart,...obj(S.kart)};S.joke={...DEF.joke,...obj(S.joke)};S.myst={...DEF.myst,...obj(S.myst)};for(const k of['book','courses','hown'])S[k]=Array.isArray(S[k])?S[k].slice():[];S.town={n:0,now:'',k:0,...obj(S.town)};{const a={at:'',ch:0,lv:'',...obj(S.adv)};a.bag=obj(a.bag);a.snap=obj(a.snap);for(const k of['ends','got'])a[k]=Array.isArray(a[k])?a[k].slice():[];if(!window.ADV.P[a.at])a.at='';S.adv=a;S.adv2=obj(S.adv2);for(const b of window.ADV2)if(S.adv2[b.id]){const a={at:'',ch:0,...obj(S.adv2[b.id])};a.bag=obj(a.bag);a.snap=obj(a.snap);for(const k of['ends','got'])a[k]=Array.isArray(a[k])?a[k].slice():[];if(!b.P[a.at])a.at='';S.adv2[b.id]=a}}S.town.done=Array.isArray(S.town.done)?S.town.done.slice():[];S.fixed=Array.isArray(S.fixed)?S.fixed:[];if(!S.age){S.skill=clampN(((s.level||1)-1)*3+(s.rise||0),0,TOP)}
   if(s.set===undefined)S.set=!!S.age&&S.grade>=0;S.subj=S.subj==='math'?'math':'read';if(s.types===undefined||S.subj==='math')S.types=s.types||{};Object.assign(S,own(S,S.subj));S.alt=own(obj(S.alt),other(S.subj));S.mbook=Array.isArray(S.mbook)?S.mbook.slice():[];return S;
 }
 
@@ -413,7 +413,7 @@ function join2(mine,theirs){
   theirs=turn(theirs,mine.subj);
   if(mine.era!==theirs.era)return mine.era>theirs.era?mine:theirs;
   const win=(joined()?mine.at>=theirs.at:mine.solved>=theirs.solved)?mine:theirs,lose=win===mine?theirs:mine;
-  const out={...win,days:{...lose.days},owned:[...new Set(win.owned.concat(lose.owned))],pets:[...new Set(win.pets.concat(lose.pets))],petXp:{...lose.petXp},hown:[...new Set(win.hown.concat(lose.hown))],book:win.book.length>=lose.book.length?win.book:lose.book,courses:win.courses.length>=lose.courses.length?win.courses:lose.courses,boss:win.boss.n>=lose.boss.n?win.boss:lose.boss};for(const k in win.petXp)out.petXp[k]=Math.max(win.petXp[k]||0,out.petXp[k]||0);
+  const out={...win,days:{...lose.days},owned:[...new Set(win.owned.concat(lose.owned))],pets:[...new Set(win.pets.concat(lose.pets))],petXp:{...lose.petXp},dinos:{...lose.dinos,...win.dinos},hown:[...new Set(win.hown.concat(lose.hown))],book:win.book.length>=lose.book.length?win.book:lose.book,courses:win.courses.length>=lose.courses.length?win.courses:lose.courses,boss:win.boss.n>=lose.boss.n?win.boss:lose.boss};for(const k in win.petXp)out.petXp[k]=Math.max(win.petXp[k]||0,out.petXp[k]||0);
   for(const d in win.days)if(!out.days[d]||win.days[d].n>=out.days[d].n)out.days[d]=win.days[d];
   {const a=win.adv,b=lose.adv;out.adv={...(a.at||!b.at?a:b),ch:Math.max(a.ch,b.ch),snap:{...b.snap,...a.snap},ends:[...new Set(a.ends.concat(b.ends))],got:[...new Set(a.got.concat(b.got))]}}
   out.mbook=win.mbook.length>=lose.mbook.length?win.mbook:lose.mbook;
@@ -459,7 +459,7 @@ const au=new Audio();let clips=null,sayId=0,lastUrl='';
 const packs=new Map();let ixP=null;
 /* give up on a stalled download so the page never waits forever */
 const get=(u,ms,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).then(async r=>{if(!r.ok)throw 0;return o.json?await r.json():await r.arrayBuffer()}).finally(()=>clearTimeout(t))};
-const ixReady=()=>ixP||(ixP=get('voice2.json?v=c99af7f5',30000,{json:1}).then(j=>{clips=j}).catch(()=>{ixP=null}));
+const ixReady=()=>ixP||(ixP=get('voice2.json?v=8636f521',30000,{json:1}).then(j=>{clips=j}).catch(()=>{ixP=null}));
 /* small voice files, newest 14 kept in memory */
 const pack=p=>{let q=packs.get(p);if(q)packs.delete(p);else q=get('v/'+p+'.mp3',20000).catch(()=>{packs.delete(p);return null});packs.set(p,q);while(packs.size>14)packs.delete(packs.keys().next().value);return q};
 /* fetch the sound for these lines ahead of time */
@@ -499,10 +499,13 @@ function hud(){document.querySelector('.stage').classList.toggle('idle',eng!=='n
 /* a short stand-in for a question, so a long history fits in the save */
 const mark6=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)},LONGAGO=900;
 const GENQ=window.GENQ;
+/* a harder nest or play asks a harder question, never while the player is stuck */
+const lift=()=>(G==='eggs'||G==='drive')&&S.miss<2&&R.hard||0;
 function pick(type,ease){
-  if(type[1]==='-'){const t=Math.max(0,tier(type)-ease),wp=S.auto&&!ease&&Math.random()<.5&&weakPat()||'';let it,k;for(let i=0;i<14;i++){it=M.make(type,t,wp);k=mark6(type+it.l);if(!S.recent.includes(k))break}S.recent=S.recent.filter(x=>x!==k).concat(k).slice(-LONGAGO);return it}
-  if(is4(type)){const t=Math.max(0,tier(type)-ease);let best,at=1e9,bk;for(let i=0;i<14&&at>=0;i++){const it=window.READ4.make(type,t),k=mark6(type+it.l),j=S.recent.indexOf(k);if(j<at){best=it;at=j;bk=k}}S.recent=S.recent.filter(x=>x!==bk).concat(bk).slice(-LONGAGO);return best}
-  const t=Math.max(0,tier(type)-ease),list=t===TOP?BANK[t][type].concat(BANK[t-1][type]):BANK[t][type],key=x=>mark6(type+t+JSON.stringify(x));
+  const tr=t=>Math.min(TOP,tier(t)+lift());
+  if(type[1]==='-'){const t=Math.max(0,tr(type)-ease),wp=S.auto&&!ease&&Math.random()<.5&&weakPat()||'';let it,k;for(let i=0;i<14;i++){it=M.make(type,t,wp);k=mark6(type+it.l);if(!S.recent.includes(k))break}S.recent=S.recent.filter(x=>x!==k).concat(k).slice(-LONGAGO);return it}
+  if(is4(type)){const t=Math.max(0,tr(type)-ease);let best,at=1e9,bk;for(let i=0;i<14&&at>=0;i++){const it=window.READ4.make(type,t),k=mark6(type+it.l),j=S.recent.indexOf(k);if(j<at){best=it;at=j;bk=k}}S.recent=S.recent.filter(x=>x!==bk).concat(bk).slice(-LONGAGO);return best}
+  const t=Math.max(0,tr(type)-ease),list=t===TOP?BANK[t][type].concat(BANK[t-1][type]):BANK[t][type],key=x=>mark6(type+t+JSON.stringify(x));
   const note=k=>{S.recent=S.recent.filter(x=>x!==k).concat(k).slice(-LONGAGO)};
   let fresh=list.filter(x=>!S.recent.includes(key(x)));
   const wp=S.auto&&!ease&&Math.random()<.5&&weakPat();
@@ -647,7 +650,7 @@ $('card').addEventListener('click',e=>{
   if(!cur)return;
   if(e.target.closest('#replay')){say(['rhyme','start','swap'].includes(cur.type)?cur.item[0]:'say:'+spokenWord(cur));return}
   if(e.target.closest('#readall')){say(cur.type[1]==='-'?M.say(cur.item.s):is4(cur.type)?(['twin','mark'].includes(cur.type)?cur.item.done:cur.item.x):cur.item[0]);return}
-  const b=e.target.closest('button.opt,button.tile');if(!b||b.disabled||cur.done)return;
+  const b=e.target.closest('button.opt,button.tile');if(!b||b.disabled||cur.done||b.dataset.v===undefined||!$('card').contains(b))return;/* a menu button that just opened this question is not an answer */
   judge(b);
 });
 function judge(b){
@@ -681,15 +684,15 @@ function tag(){if(!obby()&&games){const[a,b]=G==='tale'?['','']:games.tags();$('
 function jump(talk){const a=S.step,b=Math.min(N(),a+1),ms=still.matches?200:world?1350:650;anim={a,b,t0:performance.now(),d:ms};S.step=b;if(world)world.jump(a,b,ms);hud();save();
   const me=cur;Promise.all([talk,new Promise(r=>setTimeout(r,ms+450))]).then(()=>{if(cur!==me)return;if(S.step>=N())clearStage();else mine(next)})}
 /* the other games: one more answer done */
-function advance(talk){const pet=helps();R.k+=pet?2:1;const ms=games.right({first:cur.first,k:R.k,n:R.n,pet});if(PT)dress();if(G==='town')S.town.k=R.k;hud();save();
-  const me=cur;Promise.all([talk,new Promise(r=>setTimeout(r,ms+350))]).then(()=>{if(cur!==me)return;if(G==='tale'){R.k=0;page(R.to);return}if(R.k>=R.n&&G!=='myst'&&G!=='escape')finish();else if(G==='myst'&&R.k%2===0)clue();else if(G==='escape')foundLetter();else mine(next)})}
+function advance(talk){const pet=helps(),dr=G==='drive';if(dr)R.downs=(R.downs||0)+1;R.k=dr?Math.min(R.n,R.k+(cur.first?R.play:1)):R.k+(pet?2:1);const ms=games.right({first:cur.first,k:R.k,n:R.n,pet,play:R.play});if(PT)dress();if(G==='town')S.town.k=R.k;hud();save();
+  const me=cur;Promise.all([talk,new Promise(r=>setTimeout(r,ms+350))]).then(()=>{if(cur!==me)return;if(G==='tale'){R.k=0;page(R.to);return}if(R.k>=R.n&&G!=='myst'&&G!=='escape')finish();else if(G==='myst'&&R.k%2===0)clue();else if(G==='escape')foundLetter();else mine(dr?huddle:next)})}
 const RUN={lava:['The floor is lava!','The floor is lava! Do not touch it. Each right answer is one jump.','Jump!'],dragon:['Run!','Cinder the dragon is 12 feet tall. That is as tall as two grown-ups! You took her gold, and she wants it back.','Run!']};
 function runCard(g){const[k,t,b]=RUN[g];card(`<p class="kind">${k}</p><p class="sent">${words(t)}</p><button class="mini" id="bTaunt" type="button" style="margin-bottom:16px">${SPK} Read it to me</button><br><button class="go" id="bFight" type="button">${b}</button>`);$('bTaunt').onclick=()=>say(t);$('bFight').onclick=()=>{hush();next()}}
 /* your turn: after 5 to 10 right answers (picked at random each time), the player takes the controls. Right the first time means a longer turn.
    The count lives in the save, so it carries on from one round or game to the next. */
 const due=()=>!!TURN[G]&&S.turns&&eng==='ok'&&S.mt.q>=S.mt.need,used=()=>{S.mt={q:0,f:0,need:turnIn()};save()};
-const TURN={obby:['x','Run, jump, and grab the coins!','Use the joystick to steer. Tap Jump to leap over gaps and logs.','Jump'],course:['x','Run, jump, and grab the coins!','Use the joystick to steer. Tap Jump to leap over gaps and logs.','Jump'],race:['x','Drive, grab the coins, and miss the cones!','Steer with the joystick, or slide your finger on the road. Coins make you faster.',''],boss:['x','Throw, and stay out of the red circles!','Move with the joystick. Tap Throw when the boss is in front of you.','Throw'],lava:['x','Jump from cushion to cushion!','Move with the joystick. Tap Jump to hop. Red cushions are about to sink!','Jump'],dragon:['x','Grab the gold, and run from the dragon!','Run with the joystick. When you see red on the floor, get out of the way!','']};
-function mine(then){const t=TURN[G];if(!due()){then();return}
+const TURN={obby:['x','Run, jump, and grab the coins!','Use the joystick to steer. Tap Jump to leap over gaps and logs.','Jump'],course:['x','Run, jump, and grab the coins!','Use the joystick to steer. Tap Jump to leap over gaps and logs.','Jump'],race:['x','Drive, grab the coins, and miss the cones!','Steer with the joystick, or slide your finger on the road. Coins make you faster.',''],boss:['x','Throw, and stay out of the red circles!','Move with the joystick. Tap Throw when the boss is in front of you.','Throw'],lava:['x','Jump from cushion to cushion!','Move with the joystick. Tap Jump to hop. Red cushions are about to sink!','Jump'],dragon:['x','Grab the gold, and run from the dragon!','Run with the joystick. When you see red on the floor, get out of the way!',''],eggs:['x','Grab an egg and run it home!','Run with the joystick. Big Rex wakes up, so watch out! You are safe in the yellow ring.',''],drive:['x','Run for a touchdown!','Steer with the joystick, or slide your finger. Dodge the dinosaurs!','','run'],kick:['x','Kick it between the posts!','Tap Kick when the arrow points between the yellow posts.','Kick','kick']};
+function mine(then){if(!due()){then();return}let t=TURN[G];if(G==='drive'){R.tk=!(R.tk===undefined?Math.random()<.5:R.tk);if(R.tk)t=TURN.kick;games.do('kind',t[4])}
   const f=S.mt.f,sec=Math.min(22,10+3*f),r0=R,g0=G,ok=()=>R===r0&&G===g0&&!lobbyOn;cur=null;
   const own=G==='obby'||G==='course';if(own){const th=G==='course'?R.t:['Sky','Jungle','Candy','Space'][(S.stage-1)%4];games.open('dash',1,{theme:th})}$('dots').hidden=true;$('tCourse').hidden=$('tHigh').hidden=true;
   const back=()=>{if(!ok())return;show3(false);if(G==='obby'){games.close();world.pause(false)}else if(G==='course')games.open('course',R.n,{list:R.l,theme:R.t,play:true,at:R.k});show3(true);hud();then()};
@@ -702,6 +705,8 @@ $('bAct').addEventListener('pointerdown',e=>{e.preventDefault();games&&games.act
 function finish(){cur=null;let g=5,t='',m='',nx='Play again';S.plays[G]=(S.plays[G]||0)+1;
   if(G==='lava'){g=6;t='You made it across!';m='You did not touch the floor.';nx='New room'}
   if(G==='dragon'){const c=games.do('caught')||0;g=c?6:10;t='You got away!';m=c?'Cinder caught you '+(c===1?'one time':c+' times')+', and you still got away with the gold.':'Cinder never caught you!';nx='Run again'}
+  if(G==='eggs'){const d=R.dino,c=S.dinos[d[0]]=(S.dinos[d[0]]||0)+1;g=6+R.hard*2;t=d[1]+' hatched!';m=(c>1?'Now you have '+c+' of these. ':'')+d[2]+' You have '+Object.keys(S.dinos).length+' of 18 kinds.';nx='Next egg';setTimeout(()=>{if(G==='eggs'&&!lobbyOn&&!cur)say([t,d[2]])},1500)}
+  if(G==='drive'){g=8;t='Touchdown!';m='You went 90 yards in '+plural(R.downs,'play')+'.';nx='New drive';setTimeout(()=>{if(G==='drive'&&!lobbyOn&&!cur)say(t)},500)}
   if(G==='boss'){const b=R.b,mega=bossNow()>=8;if(R.fresh){S.boss={n:S.boss.n+1,at:S.solved+15};g=mega?25:15;t=bname(b)+' is beaten!';m=b.bye;if(!S.owned.includes(b.hat)){S.owned.push(b.hat);S.hat=b.hat;m+=' You won the '+b.hatName+'!'}}else{t='You beat '+bname(b)+' again!';m=b.bye}nx='Rematch';setTimeout(()=>say(b.bye),1200)}
   if(G==='myst'){const b=R.c,first=S.myst[MW()]!==week();g=first?20:4;if(first)S.myst={...S.myst,[MW()]:week(),n:S.myst.n+1};t='Case closed!';m=b.name.split(' ')[0]+' did it! '+(first?'You have solved '+plural(S.myst.n,'mystery').replace('mysterys','mysteries')+'. A new case opens next week.':'A new case opens next week.');nx='Solve it again'}
   if(G==='escape'){const was=clues();roomDone();g=6+was;S.rooms++;t='You escaped!';m='The '+(isMath()?'code':'password')+' was “'+R.word+'”. '+(clues()>was?'You are getting good at this! The next room has '+clues()+' clues.':'A new room is waiting.');nx='Next room'}
@@ -710,10 +715,24 @@ function finish(){cur=null;let g=5,t='',m='',nx='Play again';S.plays[G]=(S.plays
   if(G==='pets'){t=R.pet?PT.petName(R.pet)+' hatched!':'What a hatch!';if(R.pet&&!S.pets.includes(R.pet))S.pets.push(R.pet);if(!S.pet&&R.pet){S.pet=R.pet;m='Your new buddy will follow you around.'}else m='Visit the Pet Park to meet your new pet.';nx='Next egg'}
   if(G==='town'){const b=PT.BUILD.find(x=>x.id===R.build);S.town.done.push(R.build);S.town.now='';S.town.k=0;t=b.name+' is done!';m='Buildings in your town: '+S.town.done.length+' of 12.';nx='Build more';if(S.town.done.length>=12){S.town={n:S.town.n+1,done:[],now:'',k:0};g=25;t='Your town is finished!';m='A new place is ready for your next town.'}}
   S.gems+=g;hud();dress();save();sfx.clear();games.end();$('card').innerHTML='<p class="kind">'+esc(t)+'</p><p class="ask">Play again, or pick another game.</p>';
-  const was=G;setTimeout(()=>{if(G!==was||lobbyOn||cur)return;$('clearT').textContent=t;$('clearM').textContent='+'+g+' gems. '+m;$('bNext').textContent=nx;bossCall();$('clear').hidden=false;$('bNext').focus({preventScroll:true})},still.matches?300:1900)}
+  const was=G;setTimeout(()=>{if(G!==was||lobbyOn||cur)return;$('clearT').textContent=t;$('clearM').textContent='+'+g+' gems. '+m;$('bNext').textContent=nx;bossCall();$('clear').hidden=false;$('bNext').focus({preventScroll:true})},G==='eggs'?4600:G==='drive'?3000:still.matches?300:1900)}
 function bossCall(){const on=G!=='boss'&&awake();$('bBoss').hidden=!on;if(on)$('bBoss').textContent='Fight '+bname(bossOf(S.boss.n))+'!'}
 function taunt(){const b=R.b;$('card').innerHTML=`<p class="kind">${esc(b.name)}${R.mega?' is back, and bigger!':' wants to fight!'}</p><p class="ask">Right answers blast the boss. ${S.pet?'Three in a row and '+esc(nick(S.pet))+' strikes too.':'Your shield keeps you safe.'}</p><p class="sent">${words(b.say)}</p><button class="mini" id="bTaunt" type="button" style="margin-bottom:16px">${SPK} Read it to me</button><br><button class="go" id="bFight" type="button">Fight!</button>`;$('bTaunt').onclick=()=>say(b.say);$('bFight').onclick=()=>next()}
-const MODE={tale:story,park,silly,joke,myst,escape,house,garage,course(){R.play?next():builder()}};
+/* Dino Egg Dash: pick a nest. The dinosaur in the egg is one he does not have yet, if there is one left in that nest */
+function nests(){cur=null;R.k=0;R.sel=0;const D=X.DINOS,own=Object.keys(S.dinos).length,t='Shh! Big Rex is asleep. Pick a nest. Then sneak up and take an egg.';hud();
+  card(`<p class="kind">Dino Egg Dash</p><p class="sent">${words(t)}</p><button class="mini" id="bTaunt" type="button" style="margin-bottom:16px">${SPK} Read it to me</button><div class="opts col">${X.NESTS.map(([a,b],i)=>`<button class="opt bk" type="button" data-n="${i}">${a}<em>${b[0].toUpperCase()+b.slice(1)} questions. ${D.filter(d=>d[3]===i&&S.dinos[d[0]]).length} of 6 found</em></button>`).join('')}</div>${own?`<button class="mini" id="bDinos" type="button">See my dinosaurs (${own} of 18)</button>`:''}`);
+  $('bTaunt').onclick=()=>say([t].concat(X.NESTS.map(x=>x[0]+', '+x[1]+'.')));if(own)$('bDinos').onclick=()=>{hush();dinoBook(0)};
+  each('[data-n]',e=>{hush();const z=+e.dataset.n,L=D.filter(d=>d[3]===z),left=L.filter(d=>!S.dinos[d[0]]);R.hard=z;R.sel=1;R.dino=rnd(left.length?left:L);show3(false);games.open('eggs',R.n,{zone:z,dino:R.dino[0]});show3(true);hud();next()})}
+function dinoBook(i){cur=null;const L=X.DINOS.filter(d=>S.dinos[d[0]]),n=L.length,d=L[i],c=S.dinos[d[0]];if(R.book)games.do('flip',d[0]);else{show3(false);games.open('eggs',R.n,{zone:0,show:d[0]});show3(true)}R.book=1;hud();
+  card(`<p class="kind">Dinosaur ${i+1} of ${n}</p><p class="word">${words(d[1])}</p><p class="sent">${words(d[2])}</p><button class="mini" id="bTaunt" type="button" style="margin-bottom:16px">${SPK} Read it to me</button>${c>1?`<p class="ask">You have ${c} of these.</p>`:''}<div class="two" style="justify-content:flex-start">${n>1?'<button class="go" id="bOn" type="button">Next</button>':''}<button class="mini" id="bNests" type="button">Find more eggs</button></div>`);
+  $('bTaunt').onclick=()=>say([d[1],d[2]]);if(n>1)$('bOn').onclick=()=>{hush();dinoBook((i+1)%n)};$('bNests').onclick=()=>{hush();unbook()}}
+function unbook(){R.book=0;show3(false);games.open('eggs',R.n,{zone:0});show3(true);nests()}
+/* Football Drive: call each play. Longer plays ask harder questions; a second try still gains 10 yards */
+function huddle(){cur=null;const left=R.n-R.k,t='Call the play! Harder plays go farther.';hud();
+  card(`<p class="kind">${left*10} yards to go</p><p class="sent">${words(t)}</p><button class="mini" id="bTaunt" type="button" style="margin-bottom:16px">${SPK} Read it to me</button><div class="opts col">${X.PLAYS.slice(0,left).map(([a,b],i)=>`<button class="opt bk" type="button" data-n="${i+1}">${a}: ${i+1}0 yards<em>${b[0].toUpperCase()+b.slice(1)} question</em></button>`).join('')}</div>`);
+  $('bTaunt').onclick=()=>say([t].concat(X.PLAYS.slice(0,left).map((x,i)=>x[0]+', '+['ten','twenty','thirty'][i]+' yards.')));
+  each('[data-n]',e=>{hush();R.play=+e.dataset.n;R.hard=R.play-1;games.do('call',R.play);next()})}
+const MODE={eggs:nests,drive:huddle,tale:story,park,silly,joke,myst,escape,house,garage,course(){R.play?next():builder()}};
 function park(){const k=S.pet,l=lvOf(k),x=S.petXp[k]||0,a=PT.NEED[l-1],b=PT.NEED[l],T=PT.TRICKS,n=nick(k);
   $('card').innerHTML=`<p class="kind">${esc(PT.petName(k))}</p><p class="lvl"><b>Level ${l}</b> ${PT.petAge(l)}</p><u class="grow" role="img" aria-label="Level ${l} of 10"><i style="width:${l>9?100:Math.round((x-a)/(b-a)*100)}%"></i></u><p class="ask">${l>9?n+' knows every trick there is!':'Next trick: <b>'+T[l][1]+'</b>. Answer about '+Math.ceil((b-x)/2)+' more in any game to teach it.'}</p>
   <p class="ask" style="margin-top:14px">Tell ${esc(n)} what to do:</p><div class="opts">${T.slice(0,l).map(([i,t])=>`<button class="opt" type="button" data-t="${i}">${t}</button>`).join('')}</div>
@@ -835,6 +854,7 @@ function enter(g,arg){
   const o={},lv={};S.pets.forEach(p=>lv[p]=lvOf(p));o.lv=lv;
   if(g==='boss'){const n=bossNow(),b=bossOf(n);R.b=b;R.n=b.n+(n>=8?3:0);R.mega=n>=8;R.fresh=awake();o.id=b.id;o.mega=R.mega}
   if(g==='park'){o.pets=S.pets;R.n=1}
+  if(g==='eggs')R.n=6;if(g==='drive'){R.n=9;o.team=shuf(WC.CHARS.filter(c=>c.id!==S.char)).map(c=>c.id)}
   if(g==='race')o.kart=S.kart;if(g==='garage'){o.d=S.kart;R.tab=0}if(g==='house'){o.d=S.house;R.tab=0}
   if(g==='silly')o.name=isMath()?'Silly Problems':'Silly Stories';if(g==='joke')o.name='Joke of the Day';if(g==='lava'){o.from=(S.plays.lava||0)*3%8;o.pal=rnd(WC.CHARS.filter(c=>c.id!==S.char)).id}
   if(g==='myst'){R.c=isMath()?mathCase(week()):caseOf(week());o.sus=R.c.sus;R.n=R.c.clues.length*2}
@@ -855,7 +875,7 @@ function lobby(){
   $('quests').innerHTML=QUEST.map(([k,n,name,g])=>{const v=Math.min(n,qv(k)),dn=today().got.includes(k);return`<div class="quest"><div>${name}<span>${dn?'Done':GEM+g}</span></div><u role="img" aria-label="${v} of ${n}"><i style="width:${dn?100:v/n*100}%"></i></u></div>`}).join('');
   const wake=PT?(awake()?bossOf(S.boss.n).name+' is awake!':'Next boss wakes in '+(S.boss.at-S.solved)):'';
   const jn=S.joke[JD()]!==dayKey(),mn=S.myst[MW()]!==week(),bk=isMath()?S.mbook:S.book;
-  const st={tale:(()=>{const n=BOOKS.reduce((x,b)=>x+bs(b).ends.length,0),o=BOOKS.filter(b=>!bs(b).at&&!bs(b).ends.length&&!bs(b).ch).length;return n?n+' of 18 endings found':o===3?'3 stories to pick from':BOOKS.some(b=>bs(b).at)?'Keep reading':'New story!'})(),escape:S.rooms?S.rooms+' escaped':'New',myst:mn?'New case!':'Case closed. New one next week',silly:bk.length?isMath()?plural(bk.length,'problem')+' made':plural(bk.length,'story').replace('storys','stories')+' in your book':'New',joke:jn?'New joke!':'Told today',course:S.courses.filter(c=>c&&c.l.length>3).length+' of 3 built',house:S.hown.length?plural(S.hown.length,'thing')+' bought':'Free starter room',garage:S.kart.c+(S.kart.p==='Plain'?'':', '+S.kart.p.toLowerCase()),boss:wake,park:S.pet&&PT?nick(S.pet)+' is level '+lvOf(S.pet):'Hatch a pet first',obby:'Stage '+S.stage,lava:S.plays.lava?plural(S.plays.lava,'room')+' crossed':'New',dragon:S.plays.dragon?plural(S.plays.dragon,'escape'):'New',race:S.wins?S.wins+(S.wins===1?' win':' wins'):S.plays.race?'No wins yet':'New',pets:S.pets.length+' of 24 pets',town:S.town.done.length+' of 12 built'};
+  const st={tale:(()=>{const n=BOOKS.reduce((x,b)=>x+bs(b).ends.length,0),o=BOOKS.filter(b=>!bs(b).at&&!bs(b).ends.length&&!bs(b).ch).length;return n?n+' of 18 endings found':o===3?'3 stories to pick from':BOOKS.some(b=>bs(b).at)?'Keep reading':'New story!'})(),escape:S.rooms?S.rooms+' escaped':'New',myst:mn?'New case!':'Case closed. New one next week',silly:bk.length?isMath()?plural(bk.length,'problem')+' made':plural(bk.length,'story').replace('storys','stories')+' in your book':'New',joke:jn?'New joke!':'Told today',course:S.courses.filter(c=>c&&c.l.length>3).length+' of 3 built',house:S.hown.length?plural(S.hown.length,'thing')+' bought':'Free starter room',garage:S.kart.c+(S.kart.p==='Plain'?'':', '+S.kart.p.toLowerCase()),boss:wake,park:S.pet&&PT?nick(S.pet)+' is level '+lvOf(S.pet):'Hatch a pet first',obby:'Stage '+S.stage,lava:S.plays.lava?plural(S.plays.lava,'room')+' crossed':'New',dragon:S.plays.dragon?plural(S.plays.dragon,'escape'):'New',eggs:Object.keys(S.dinos).length?Object.keys(S.dinos).length+' of 18 dinosaurs':'New',drive:S.plays.drive?plural(S.plays.drive,'touchdown'):'New',race:S.wins?S.wins+(S.wins===1?' win':' wins'):S.plays.race?'No wins yet':'New',pets:S.pets.length+' of 24 pets',town:S.town.done.length+' of 12 built'};
   $('gGames').innerHTML=GROUPS.map((h,q)=>'<h3>'+h+'</h3>'+GAME.filter(x=>x[3]===q).map(([id,n,t])=>{const mn2=isMath()&&MNAME[id];if(mn2){n=mn2[0]||n;t=mn2[1]||t}return`<button class="gm${id==='tale'&&!S.adv.ch||id==='boss'&&awake()||id==='myst'&&mn||id==='joke'&&jn?' hot':''}" type="button" data-g="${id}" ${eng!=='none'||TEXT.includes(id)?'':'disabled'}><img alt="" loading="lazy" decoding="async" src="pic/${id}.webp"><div><b>${n}</b><span>${eng!=='none'||TEXT.includes(id)?t:'Needs 3D graphics, which this device does not have'}</span><em>${st[id]}</em></div></button>`}).join('')).join('')}
 $('lSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.sub!==S.subj){setSubj(b.dataset.sub);if(S.set)save();lobby()}});
 $('gGames').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b&&!b.disabled)enter(b.dataset.g)});
@@ -870,6 +890,9 @@ function goBack(){
   if(G==='silly'&&R.up){hush();games.do('act','rest');R.up();return}
   if(G==='escape'&&R.at>=0&&!R.got[R.at]){hush();cur=null;R.at=-1;R.lk=0;games.do('back');escape();return}
   if(G==='town'&&R.build&&!R.k){hush();S.town.now='';S.town.k=0;save();enter('town');return}
+  if(G==='eggs'&&R.book){hush();unbook();return}
+  if(G==='eggs'&&R.sel&&!R.k&&cur&&!cur.done){hush();nests();return}
+  if(G==='drive'&&cur&&!cur.done&&!cur.tries){hush();huddle();return}
   if(G==='myst'&&cur&&!R.k){hush();cur=null;myst();return}
   if(G==='course'&&R.play){hush();enter('course',{slot:R.slot});return}
   leave(R.from?()=>enter(R.from):null)}
@@ -1098,7 +1121,7 @@ async function start(d){
 let gone3=false;function nap(){hush();$('waitT').textContent='The picture took a nap';$('waitM').textContent='Your gems are safe. Tap the button to wake it up.';$('waitU').hidden=true;$('bRetry').textContent='Wake it up';$('bRetry').hidden=false;$('bWaitX').hidden=true;$('wait').hidden=false}
 async function load3(){
   const tries=[];let mod=null,wake=null;
-  for(let i=0;!mod;i++){tries.push(import('./engine.js?v=c99af7f5'+(i?'&try='+i:'')).then(m=>{mod=m;if(wake)wake()}).catch(()=>new Promise(r=>setTimeout(r,3000))));
+  for(let i=0;!mod;i++){tries.push(import('./engine.js?v=8636f521'+(i?'&try='+i:'')).then(m=>{mod=m;if(wake)wake()}).catch(()=>new Promise(r=>setTimeout(r,3000))));
     await Promise.race([tries[i],new Promise(r=>{wake=r}),new Promise(r=>setTimeout(r,25000))]);if(!mod&&i>=1)waitSay(true);if(i>8&&!mod)await new Promise(r=>setTimeout(r,20000))}
   try{WC=mod.WC;const w=WC.makeWorld($('c3'),{still});w.pause(true);PT=mod.PT;games=mod.makeGames($('c3'),w,{still,on:{pick(i){const b=$('card').querySelectorAll('.opt')[i];if(cur&&!cur.done&&b&&!b.disabled)judge(b)},chest(){next()},tap(k,i){if(R.tap)R.tap(i)},grab(){tone(900,.07,'sine',.07);tone(1350,.09,'sine',.06,.05)},hop(){tone(330,.1,'sine',.06);tone(500,.1,'sine',.05,.05)},thud(b){tone(b?90:130,.22,'square',.1);tone(b?55:80,.3,'sine',.2)},coin(){S.gems++;sfx.buy();hud();save()}}});world=w;eng='ok';dress();
     $('c3').addEventListener('webglcontextlost',e=>{e.preventDefault();gone3=true;if(!lobbyOn&&!idle())nap()});$('c3').addEventListener('webglcontextrestored',()=>{gone3=false})}

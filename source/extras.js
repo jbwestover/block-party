@@ -88,3 +88,10 @@ HOUSE:[['wall','Walls',[['Sky Blue',0],['Sunny Yellow',0],['Hot Pink',6],['Starr
 KART:[['c','Color',['Red','Blue','Green','Purple','Orange','Pink','Black','Gold']],['p','Pattern',['Plain','Stripes','Flames','Stars','Checkers','Spots']],['w','Wheels',['Red','Blue','Green','Purple','Orange','Pink','Black','Gold']],['t','Topper',['No topper','Flag','Shark fin','Crown','Wings']]],
 THEMES:['Sky','Candy','Space','Jungle']
 };
+
+/* Dino Egg Dash: id, name, a true fact, nest (0 meadow, 1 canyon, 2 volcano). The 3D models are in dinos2.js */
+window.EXTRA.DINOS=[['trike','Triceratops','Its name means three-horned face.',0],['stego','Stegosaurus','It had big plates on its back and sharp spikes on its tail.',0],['para','Parasaurolophus','The long crest on its head may have made loud, deep sounds.',0],['ankylo','Ankylosaurus','It had a club of hard bone at the end of its tail.',0],['raptor','Velociraptor','It was about as big as a turkey, and it had feathers.',0],['diplo','Diplodocus','It was about as long as two school buses.',0],
+ ['allo','Allosaurus','It hunted millions of years before the first T. rex.',1],['styra','Styracosaurus','It had long spikes all around its neck frill.',1],['brachio','Brachiosaurus','Its front legs were longer than its back legs.',1],['pachy','Pachycephalosaurus','Its thick, round skull was like a built-in helmet.',1],['ptera','Pteranodon','It could fly. It was a flying reptile, not a dinosaur.',1],['ovi','Oviraptor','It sat on its eggs to keep them safe, like a bird.',1],
+ ['rex','Tyrannosaurus rex','Its bite was strong enough to crush bone.',2],['spino','Spinosaurus','It had a tall sail on its back, and it ate fish.',2],['utah','Utahraptor','It had a huge curved claw on each foot.',2],['carno','Carnotaurus','It had two horns above its eyes and very tiny arms.',2],['theri','Therizinosaurus','It had some of the longest claws of any animal ever.',2],['quetz','Quetzalcoatlus','This flying reptile was as tall as a giraffe.',2]];
+window.EXTRA.NESTS=[['Meadow nest','easy'],['Canyon nest','harder'],['Volcano nest','hardest']];
+window.EXTRA.PLAYS=[['Run','easy'],['Pass','harder'],['Long pass','hardest']];

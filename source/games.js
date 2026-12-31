@@ -6,7 +6,7 @@ import {petMesh,live,doTrick} from './pets.js';
 import {BOSSES,bossMesh,bossLive} from './bosses.js';
 import {more,paintMat,COLORS,SUSPECTS} from './games2.js';
 import {play as dashes,coin} from './play.js';
-import {tales} from './tale.js';import {danger} from './danger.js';
+import {tales} from './tale.js';import {danger} from './danger.js';import {quest} from './quest.js';
 export {SUSPECTS};
 export {BOSSES};
 const {lerp,clamp,smoothstep:ss}=T.MathUtils,TAU=Math.PI*2,turnTo=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
@@ -295,7 +295,7 @@ export function makeGames(cv,world,{still,on}){
       live(dt){live(star,time,false);fans.forEach((m,i)=>live(m,time+i,false));const q=wide();view(V(.5+Math.sin(time*.22)*.35,1.95,q?5.3:6.3),V(-.05,1,0),3,dt)},sun:()=>V(0,0,0)}};
 
   const kit={want,got,steer,drag:()=>finger&&Math.hypot(finger.dx,finger.dy)>.2?{x:finger.dx/Math.max(1,Math.hypot(finger.dx,finger.dy)),z:finger.dy/Math.max(1,Math.hypot(finger.dx,finger.dy))}:null,get pal(){return pal},building,sign,stage,mesh,inst,actor,hop,burst,view,wide,walkTo,cloudSea,cam,on,still,kart:kartMesh,free:o=>world.free(o),look:()=>look,get sc(){return sc},get time(){return time},get me(){return me},set me(v){me=v}};
-  const GAMES={drop,race,island,pets,town,boss,park,...more(kit),...dashes(kit),...tales(kit),...danger(kit)};
+  const GAMES={drop,race,island,pets,town,boss,park,...more(kit),...dashes(kit),...tales(kit),...danger(kit),...quest(kit)};
   let self=null;
   function close(){P=null;finger=null;if(!sc)return;world.free(sc);sc=G=me=pal=null;acts=[];bits=[];bitsSpin=[];stick=null;keys={}}
   function open(name,n,save){close();world.pause(true);id=name;first=true;time=0;G=self=GAMES[name](n,save);if(look.pet&&!['race','pets','park','theater','garage'].includes(name)){pal=petMesh(look.pet,look.petLv);pal.position.copy(me.p).add(V(.9,0,.6));sc.add(pal)}cam.fov=wide()?50:56;last=performance.now();G.live(.016);draw()}
