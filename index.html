@@ -269,7 +269,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 </div></dialog>
 
 <div class="wait" id="wait" role="status" hidden><h2 id="waitT">Getting your game ready</h2><u id="waitU"><i></i></u><p id="waitM"></p><div class="two"><button class="go" id="bRetry" type="button" hidden>Try again</button><button class="mini" id="bWaitX" type="button">All games</button></div></div>
-<script src="q.js?v=bbe842e7"></script>
+<script src="q.js?v=c99af7f5"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -459,7 +459,7 @@ const au=new Audio();let clips=null,sayId=0,lastUrl='';
 const packs=new Map();let ixP=null;
 /* give up on a stalled download so the page never waits forever */
 const get=(u,ms,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).then(async r=>{if(!r.ok)throw 0;return o.json?await r.json():await r.arrayBuffer()}).finally(()=>clearTimeout(t))};
-const ixReady=()=>ixP||(ixP=get('voice2.json?v=bbe842e7',30000,{json:1}).then(j=>{clips=j}).catch(()=>{ixP=null}));
+const ixReady=()=>ixP||(ixP=get('voice2.json?v=c99af7f5',30000,{json:1}).then(j=>{clips=j}).catch(()=>{ixP=null}));
 /* small voice files, newest 14 kept in memory */
 const pack=p=>{let q=packs.get(p);if(q)packs.delete(p);else q=get('v/'+p+'.mp3',20000).catch(()=>{packs.delete(p);return null});packs.set(p,q);while(packs.size>14)packs.delete(packs.keys().next().value);return q};
 /* fetch the sound for these lines ahead of time */
@@ -1098,7 +1098,7 @@ async function start(d){
 let gone3=false;function nap(){hush();$('waitT').textContent='The picture took a nap';$('waitM').textContent='Your gems are safe. Tap the button to wake it up.';$('waitU').hidden=true;$('bRetry').textContent='Wake it up';$('bRetry').hidden=false;$('bWaitX').hidden=true;$('wait').hidden=false}
 async function load3(){
   const tries=[];let mod=null,wake=null;
-  for(let i=0;!mod;i++){tries.push(import('./engine.js?v=bbe842e7'+(i?'&try='+i:'')).then(m=>{mod=m;if(wake)wake()}).catch(()=>new Promise(r=>setTimeout(r,3000))));
+  for(let i=0;!mod;i++){tries.push(import('./engine.js?v=c99af7f5'+(i?'&try='+i:'')).then(m=>{mod=m;if(wake)wake()}).catch(()=>new Promise(r=>setTimeout(r,3000))));
     await Promise.race([tries[i],new Promise(r=>{wake=r}),new Promise(r=>setTimeout(r,25000))]);if(!mod&&i>=1)waitSay(true);if(i>8&&!mod)await new Promise(r=>setTimeout(r,20000))}
   try{WC=mod.WC;const w=WC.makeWorld($('c3'),{still});w.pause(true);PT=mod.PT;games=mod.makeGames($('c3'),w,{still,on:{pick(i){const b=$('card').querySelectorAll('.opt')[i];if(cur&&!cur.done&&b&&!b.disabled)judge(b)},chest(){next()},tap(k,i){if(R.tap)R.tap(i)},grab(){tone(900,.07,'sine',.07);tone(1350,.09,'sine',.06,.05)},hop(){tone(330,.1,'sine',.06);tone(500,.1,'sine',.05,.05)},thud(b){tone(b?90:130,.22,'square',.1);tone(b?55:80,.3,'sine',.2)},coin(){S.gems++;sfx.buy();hud();save()}}});world=w;eng='ok';dress();
     $('c3').addEventListener('webglcontextlost',e=>{e.preventDefault();gone3=true;if(!lobbyOn&&!idle())nap()});$('c3').addEventListener('webglcontextrestored',()=>{gone3=false})}
